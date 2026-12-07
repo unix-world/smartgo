@@ -1,6 +1,8 @@
 
 package internal
 
+// modified by unixman, r.20260918.2358
+
 
 // Algorithm 1
 func GenLen2(n, lgw uint32) uint32 {
@@ -31,7 +33,11 @@ func ToInt(X []byte) uint32 {
 func ToByte(x uint32, n uint8) []byte {
 	total := x
 	S := make([]byte, n)
-	for i := range n {
+	//-- unixman, make portable (gopher)
+//	for i := range n {
+	var i uint8 = 0
+	for i=0; i<n; i++ {
+	//-- #
 		S[n-1-i] = byte(total & 0xff)
 		total >>= 8
 	}
@@ -46,7 +52,11 @@ func ToBase2b(X []byte, b, out_len uint32) []uint32 {
 	total := uint32(0)
 	baseb := []uint32{}
 	mask := uint32(1<<b) - 1
-	for range out_len {
+	//-- unixman, make portable (gopher)
+//	for range out_len {
+	var uxm uint32 = 0
+	for uxm=0; uxm<out_len; uxm++ {
+	//-- #
 		for bits < b {
 			total = (total << 8) + uint32(X[in])
 			in++

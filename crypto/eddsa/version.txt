@@ -1,6 +1,8 @@
-github.com/cloudflare/circl v1.5.0 # upd.20260216
+github.com/cloudflare/circl v1.6.5 # upd.20260916
 
-go 1.22
+go 1.25
 
-adapted by unixman, with fixes: 20260216
+adapted by unixman, with fixes: 20260922
+added helper methods
+
 

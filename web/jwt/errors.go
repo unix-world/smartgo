@@ -1,7 +1,8 @@
+
 package jwt
 
 // modified by unixman: code reformat + add some errors from deleted files on refactoring
-// r.20250207.2358
+// r.20260922.2358
 
 import (
 	"errors"
@@ -115,3 +116,5 @@ func (e *ValidationError) Is(err error) bool {
 
 	return false
 }
+
+// #end

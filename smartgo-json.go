@@ -1,7 +1,7 @@
 
 // GO Lang :: SmartGo :: Smart.Go.Framework
 // (c) 2020-present unix-world.org
-// r.20260915.2358 :: STABLE
+// r.20261207.2358 :: STABLE
 // [ JSON ]
 
 // REQUIRE: go 1.24 or later
@@ -345,8 +345,8 @@ func JsonGetValueByKeysPath(json string, keys ...interface{}) (*askjson.Answer, 
 
 
 func ConformSerializedJsObjectForm(jsonStr string, dataKey string) (map[string]interface{}, error) {
-	//-- r.20241226.2358 # rev.20260829
-	// normalize serialized form data from jQuery.serializeArray(), created by smartJ$Browser.SerializeFormAsObject()
+	//-- r.20241226.2358 # rev.20261124
+	// normalize serialized form data from jQuery.serializeArray(), created by smartJ$Dom.serializeFormAsArrObj()
 	//--
 	defer PanicHandler()
 	//--
@@ -360,7 +360,7 @@ func ConformSerializedJsObjectForm(jsonStr string, dataKey string) (map[string]i
 		return emptyAnswer, NewError("Json string is OverSized")
 	} //end if
 	//--
-	const regexValidKey string = `[a-zA-Z0-9\-]{1,64}`
+	const regexValidKey string = `^[a-zA-Z0-9\-]{1,64}$`
 	//--
 	dataKey = StrTrimWhitespaces(dataKey)
 	if((dataKey == "") || (!StrRegexMatch(regexValidKey, dataKey))) {

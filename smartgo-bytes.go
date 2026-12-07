@@ -1,7 +1,7 @@
 
 // GO Lang :: SmartGo :: Smart.Go.Framework
 // (c) 2020-present unix-world.org
-// r.20260915.2358 :: STABLE
+// r.20261207.2358 :: STABLE
 // [ BYTES ]
 
 // REQUIRE: go 1.24 or later
@@ -20,17 +20,16 @@ import (
 //-----
 
 
-func BytesConcatenate(src1 []byte, src2 []byte) []byte {
+func BytesEmpty(s []byte) bool {
 	//--
-	if((src1 == nil) && (src2 == nil)) { // do not text for len() here ... can be nil or []byte, which is different on what to return !
-		return nil
-	} else if(src1 == nil) {
-		return src2
-	} else if(src2 == nil) {
-		return src1
+	if(s == nil) { // is nil
+		return true
+	} //end if
+	if(len(s) <= 0) { // is: []byte{}
+		return true
 	} //end if
 	//--
-	return append(src1, src2...)
+	return false
 	//--
 } //END FUNCTION
 
@@ -49,10 +48,32 @@ func BytesIEqual(src1 []byte, src2 []byte) bool { // compare equality between 2 
 } //END FUNCTION
 
 
+func BytesConcatenate(src1 []byte, src2 []byte) []byte {
+	//--
+	if((src1 == nil) && (src2 == nil)) { // do not text for len() here ... can be nil or []byte, which is different on what to return !
+		return nil
+	} else if(BytesEmpty(src1)) {
+		return src2
+	} else if(BytesEmpty(src2)) {
+		return src1
+	} //end if
+	//--
+	return append(src1, src2...)
+	//--
+} //END FUNCTION
+
+
 //-----
 
 
 func BExplodeWithLimit(delimiter []byte, src []byte, limit int) [][]byte {
+	//--
+	if(delimiter == nil) {
+		delimiter = []byte{}
+	} //end if
+	if(src == nil) {
+		src = []byte{}
+	} //end if
 	//--
 	expl := bytes.SplitN(src, delimiter, limit)
 	//--
@@ -67,6 +88,13 @@ func BExplodeWithLimit(delimiter []byte, src []byte, limit int) [][]byte {
 
 func BExplode(delimiter []byte, src []byte) [][]byte {
 	//--
+	if(delimiter == nil) {
+		delimiter = []byte{}
+	} //end if
+	if(src == nil) {
+		src = []byte{}
+	} //end if
+	//--
 	expl := bytes.Split(src, delimiter)
 	//--
 	if(expl == nil) {
@@ -80,11 +108,12 @@ func BExplode(delimiter []byte, src []byte) [][]byte {
 
 func BImplode(glue []byte, pieces [][]byte) []byte {
 	//--
-	if((pieces == nil) || (len(pieces) <= 0)) {
-		return nil
-	} //end if
 	if(len(pieces) <= 0) {
-		return nil
+		return []byte{}
+	} //end if
+	//--
+	if(glue == nil) {
+		glue = []byte{}
 	} //end if
 	//--
 	return bytes.Join(pieces, glue)
@@ -102,7 +131,7 @@ func BytPos(haystack []byte, needle []byte, binary bool) int {
 	//--
 	// Benchmark: use BytStartsWith() which is much faster instead of this to test if a byte slice starts with some part
 	//--
-	if((haystack == nil) || (len(haystack) <= 0) || (needle == nil) || (len(needle) <= 0)) {
+	if(BytesEmpty(haystack) || BytesEmpty(needle)) {
 		return -1
 	} //end if
 	//--
@@ -144,7 +173,7 @@ func BytRPos(haystack []byte, needle []byte, binary bool) int {
 	//--
 	// Benchmark: use BytEndsWith() which is much faster instead of this to test if a string ends with some part
 	//--
-	if((haystack == nil) || (len(haystack) <= 0) || (needle == nil) || (len(needle) <= 0)) {
+	if(BytesEmpty(haystack) || BytesEmpty(needle)) {
 		return -1
 	} //end if
 	//--
@@ -231,8 +260,8 @@ func BytIContains(src []byte, part []byte) bool {
 
 func BytTrim(src []byte, cutset string) []byte {
 	//--
-	if((src == nil) || (len(src) <= 0)) {
-		return nil
+	if(BytesEmpty(src)) {
+		return src
 	} //end if
 	//--
 	return bytes.Trim(src, cutset)
@@ -242,8 +271,8 @@ func BytTrim(src []byte, cutset string) []byte {
 
 func BytTrimLeft(src []byte, cutset string) []byte {
 	//--
-	if((src == nil) || (len(src) <= 0)) {
-		return nil
+	if(BytesEmpty(src)) {
+		return src
 	} //end if
 	//--
 	return bytes.TrimLeft(src, cutset)
@@ -253,8 +282,8 @@ func BytTrimLeft(src []byte, cutset string) []byte {
 
 func BytTrimRight(src []byte, cutset string) []byte {
 	//--
-	if((src == nil) || (len(src) <= 0)) {
-		return nil
+	if(BytesEmpty(src)) {
+		return src
 	} //end if
 	//--
 	return bytes.TrimRight(src, cutset)
@@ -264,8 +293,8 @@ func BytTrimRight(src []byte, cutset string) []byte {
 
 func BytTrimWhitespaces(s []byte) []byte {
 	//--
-	if((s == nil) || (len(s) <= 0)) {
-		return nil
+	if(BytesEmpty(s)) {
+		return s
 	} //end if
 	//--
 	return BytTrim(s, TRIM_WHITESPACES) // this is compatible with PHP
@@ -275,8 +304,8 @@ func BytTrimWhitespaces(s []byte) []byte {
 
 func BytTrimLeftWhitespaces(s []byte) []byte {
 	//--
-	if((s == nil) || (len(s) <= 0)) {
-		return nil
+	if(BytesEmpty(s)) {
+		return s
 	} //end if
 	//--
 	return BytTrimLeft(s, TRIM_WHITESPACES) // this is compatible with PHP
@@ -286,8 +315,8 @@ func BytTrimLeftWhitespaces(s []byte) []byte {
 
 func BytTrimRightWhitespaces(s []byte) []byte {
 	//--
-	if((s == nil) || (len(s) <= 0)) {
-		return nil
+	if(BytesEmpty(s)) {
+		return s
 	} //end if
 	//--
 	return BytTrimRight(s, TRIM_WHITESPACES) // this is compatible with PHP
@@ -300,8 +329,8 @@ func BytTrimRightWhitespaces(s []byte) []byte {
 
 func BytSubstr(s []byte, start int, stop int) []byte {
 	//--
-	if((s == nil) || (len(s) <= 0)) {
-		return nil
+	if(BytesEmpty(s)) {
+		return s
 	} //end if
 	//--
 	max := len(s)
@@ -326,8 +355,8 @@ func BytSubstr(s []byte, start int, stop int) []byte {
 
 func BytToLower(src []byte) []byte {
 	//--
-	if((src == nil) || (len(src) <= 0)) {
-		return nil
+	if(BytesEmpty(src)) {
+		return src
 	} //end if
 	//--
 	return bytes.ToLower(src)
@@ -337,8 +366,8 @@ func BytToLower(src []byte) []byte {
 
 func BytToUpper(src []byte) []byte {
 	//--
-	if((src == nil) || (len(src) <= 0)) {
-		return nil
+	if(BytesEmpty(src)) {
+		return src
 	} //end if
 	//--
 	return bytes.ToUpper(src)
@@ -351,12 +380,12 @@ func BytToUpper(src []byte) []byte {
 
 func BytRepeat(src []byte, count int) []byte {
 	//--
-	if((src == nil) || (len(src) <= 0)) {
-		return nil
+	if(BytesEmpty(src)) {
+		return src
 	} //end if
 	//--
 	if(count <= 0) {
-		return nil
+		return src
 	} //end if
 	//--
 	return bytes.Repeat(src, count)
@@ -369,8 +398,8 @@ func BytRepeat(src []byte, count int) []byte {
 
 func BytNormalizeLineEndings(s []byte) []byte {
 	//--
-	if((s == nil) || (len(s) <= 0)) {
-		return nil
+	if(BytesEmpty(s)) {
+		return s
 	} //end if
 	//-- do not use BytTr here because the order of replacements is random there and here the order of replacements real matters
 	s = BytReplaceAll(s, []byte(CARRIAGE_RETURN + LINE_FEED), []byte(LINE_FEED))
@@ -383,8 +412,8 @@ func BytNormalizeLineEndings(s []byte) []byte {
 
 func BytNormalizeOnlySpaces(s []byte) []byte {
 	//--
-	if((s == nil) || (len(s) <= 0)) {
-		return nil
+	if(BytesEmpty(s)) {
+		return s
 	} //end if
 	//--
 	var space []byte = []byte(" ")
@@ -404,8 +433,8 @@ func BytNormalizeOnlySpaces(s []byte) []byte {
 
 func BytNormalizeSpaces(s []byte) []byte {
 	//--
-	if((s == nil) || (len(s) <= 0)) {
-		return nil
+	if(BytesEmpty(s)) {
+		return s
 	} //end if
 	//--
 	var space []byte = []byte(" ")
@@ -421,8 +450,8 @@ func BytNormalizeSpaces(s []byte) []byte {
 
 func BytToValidUTF8Fix(src []byte) []byte {
 	//--
-	if((src == nil) || (len(src) <= 0)) {
-		return nil
+	if(BytesEmpty(src)) {
+		return src
 	} //end if
 	//--
 	return bytes.ToValidUTF8(src, []byte(INVALID_CHARACTER))
@@ -435,7 +464,9 @@ func BytToValidUTF8Fix(src []byte) []byte {
 
 func BytTr(src []byte, replace map[string][]byte) []byte {
 	//--
-	if((len(replace) <= 0) || (len(src) <= 0)) {
+	// IMPORTANT: use this *ONLY* if the replacements order does not matter ; golang have only UNORDERED MAPS ; {{{SYNC-GOLANG-UNORDERED-MAP}}}
+	//--
+	if(BytesEmpty(src) || (len(replace) <= 0)) {
 		return src
 	} //end if
 	//--
@@ -468,10 +499,10 @@ func BytReplaceAll(src []byte, part []byte, replacement []byte) []byte {
 // case insensitive replacer
 func BytIReplaceWithLimit(s []byte, part []byte, replacement []byte, limit int) []byte {
 	//--
-	if((s == nil) || (len(s) <= 0)) {
-		return nil
+	if(BytesEmpty(s)) {
+		return s
 	} //end if
-	if((part == nil) || (BytesEqual(part, replacement) == true)) {
+	if(BytesEmpty(part) || BytesEqual(part, replacement)) {
 		return s // avoid allocation
 	} //end if
 	//--
@@ -548,7 +579,7 @@ func BytRegexCallbackReplaceWithLimit(rexpr string, src []byte, replFx func(mgro
 		return nil
 	} //end if
 	//--
-	if((src == nil) || (len(src) <= 0)) {
+	if(BytesEmpty(src)) {
 		return nil
 	} //end if
 	//--
@@ -596,8 +627,8 @@ func BytRegexCallbackReplaceAll(rexpr string, src []byte, replFx func(mgroups []
 		return nil
 	} //end if
 	//--
-	if((src == nil) || (len(src) <= 0)) {
-		return nil
+	if(BytesEmpty(src)) {
+		return src
 	} //end if
 	//--
 	return BytRegexCallbackReplaceWithLimit(rexpr, src, replFx, -1)
@@ -614,8 +645,8 @@ func BytRegexReplaceAll(rexpr string, s []byte, repl []byte) []byte {
 		return nil
 	} //end if
 	//--
-	if((s == nil) || (len(s) <= 0)) {
-		return nil
+	if(BytesEmpty(s)) {
+		return s
 	} //end if
 	//--
 	re, errRx := regexp.Compile(rexpr)
@@ -638,8 +669,8 @@ func BytRegexReplaceFirst(rexpr string, s []byte, repl []byte) []byte {
 		return nil
 	} //end if
 	//--
-	if((s == nil) || (len(s) <= 0)) {
-		return nil
+	if(BytesEmpty(s)) {
+		return s
 	} //end if
 	//--
 	matches, err := BytRegexFindFirstMatch(rexpr, s)
@@ -666,7 +697,7 @@ func BytRegexMatch(rexpr string, s []byte) bool {
 		return false
 	} //end if
 	//--
-	if((s == nil) || (len(s) <= 0)) {
+	if(BytesEmpty(s)) {
 		return false
 	} //end if
 	//--
@@ -691,7 +722,7 @@ func BytRegexFindFirstMatch(rexp string, s []byte) ([][]byte, error) {
 		return match, NewError("Regex Expression is Empty")
 	} //end if
 	//--
-	if((s == nil) || (len(s) <= 0)) {
+	if(BytesEmpty(s)) {
 		return match, nil
 	} //end if
 	//--
@@ -718,7 +749,7 @@ func BytRegexFindAllMatches(rexp string, s []byte, maxRecursion uint32) ([][][]b
 		return matches, NewError("Regex Expression is Empty")
 	} //end if
 	//--
-	if((s == nil) || (len(s) <= 0)) {
+	if(BytesEmpty(s)) {
 		return matches, nil
 	} //end if
 	//--

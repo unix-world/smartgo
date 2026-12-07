@@ -1,7 +1,8 @@
+
 package jwt
 
-// modified by unixman: code reformat
-// r.20250207.2358
+// modified by unixman: code reformat, panic handler
+// r.20260922.2358
 
 import (
 	// "fmt"
@@ -17,6 +18,8 @@ type MapClaims map[string]interface{}
 // VerifyAudience Compares the aud claim against cmp.
 // If required is false, this method will return true if the value matches or is unset
 func (m MapClaims) VerifyAudience(cmp string, req bool) bool {
+	defer panicHandler() // by unixman
+
 	var aud []string
 	switch v := m["aud"].(type) {
 		case string:
@@ -38,6 +41,8 @@ func (m MapClaims) VerifyAudience(cmp string, req bool) bool {
 // VerifyExpiresAt compares the exp claim against cmp (cmp <= exp).
 // If req is false, it will return true, if exp is unset.
 func (m MapClaims) VerifyExpiresAt(cmp int64, req bool) bool {
+	defer panicHandler() // by unixman
+
 	cmpTime := time.Unix(cmp, 0)
 
 	v, ok := m["exp"]
@@ -62,6 +67,8 @@ func (m MapClaims) VerifyExpiresAt(cmp int64, req bool) bool {
 // VerifyIssuedAt compares the exp claim against cmp (cmp >= iat).
 // If req is false, it will return true, if iat is unset.
 func (m MapClaims) VerifyIssuedAt(cmp int64, req bool) bool {
+	defer panicHandler() // by unixman
+
 	cmpTime := time.Unix(cmp, 0)
 
 	v, ok := m["iat"]
@@ -86,6 +93,8 @@ func (m MapClaims) VerifyIssuedAt(cmp int64, req bool) bool {
 // VerifyNotBefore compares the nbf claim against cmp (cmp >= nbf).
 // If req is false, it will return true, if nbf is unset.
 func (m MapClaims) VerifyNotBefore(cmp int64, req bool) bool {
+	defer panicHandler() // by unixman
+
 	cmpTime := time.Unix(cmp, 0)
 
 	v, ok := m["nbf"]
@@ -110,6 +119,8 @@ func (m MapClaims) VerifyNotBefore(cmp int64, req bool) bool {
 // VerifyIssuer compares the iss claim against cmp.
 // If required is false, this method will return true if the value matches or is unset
 func (m MapClaims) VerifyIssuer(cmp string, req bool) bool {
+	defer panicHandler() // by unixman
+
 	iss, _ := m["iss"].(string)
 	return verifyIss(iss, cmp, req)
 }
@@ -119,6 +130,8 @@ func (m MapClaims) VerifyIssuer(cmp string, req bool) bool {
 // As well, if any of the above claims are not in the token, it will still
 // be considered a valid claim.
 func (m MapClaims) Valid() error {
+	defer panicHandler() // by unixman
+
 	vErr := new(ValidationError)
 	now := TimeFunc().Unix()
 
@@ -146,3 +159,5 @@ func (m MapClaims) Valid() error {
 
 	return vErr
 }
+
+// #end

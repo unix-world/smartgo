@@ -1,7 +1,7 @@
 
 // GO Lang :: SmartGo :: Smart.Go.Framework
 // (c) 2020-present unix-world.org
-// r.20260915.2358 :: STABLE
+// r.20261207.2358 :: STABLE
 // [ CRYPTO / SIGNIFY ]
 
 // REQUIRE: go 1.24 or later
@@ -10,7 +10,7 @@ package smartgo
 import (
 	cryptorand "crypto/rand"
 
-	"crypto/ed25519"
+	ed25519 "github.com/unix-world/smartgo/crypto/eddsa/ed25519"
 	signify "github.com/unix-world/smartgo/crypto/signify"
 )
 
@@ -28,7 +28,7 @@ func SignifyGenerateKeys(privKeyPass []byte, allowEmptyPass bool) (string, strin
 	//--
 	defer PanicHandler()
 	//--
-	if((allowEmptyPass != true) && (privKeyPass == nil)) {
+	if((allowEmptyPass != true) && (BytesEmpty(privKeyPass))) {
 		return "", "", NewError("Priv Key Pass Phrase is Empty")
 	} //end if
 	//--
@@ -47,7 +47,7 @@ func SignifyGenerateKeys(privKeyPass []byte, allowEmptyPass bool) (string, strin
 	if(errMPrivKey != nil) {
 		return "", "", errMPrivKey
 	} //end if
-	if(bytPrivKey == nil) {
+	if(BytesEmpty(bytPrivKey)) {
 		return "", "", NewError("Marshal Priv Key is Null")
 	} //end if
 	//--
@@ -61,12 +61,12 @@ func SignifyGenerateKeys(privKeyPass []byte, allowEmptyPass bool) (string, strin
 		return "", "", NewError("Failed to Compose Priv Key: " + errWrPrivKey.Error())
 	} //end if
 	privDataKey = BytTrimWhitespaces(privDataKey)
-	if(privDataKey == nil) {
+	if(BytesEmpty(privDataKey)) {
 		return "", "", NewError("Priv Key is Empty")
 	} //end if
 	//--
 	bytPubKey := signify.MarshalPublicKey(pubKey)
-	if(bytPubKey == nil) {
+	if(BytesEmpty(bytPubKey)) {
 		return "", "", NewError("Marshal Pub Key is Null")
 	} //end if
 	//--
@@ -76,7 +76,7 @@ func SignifyGenerateKeys(privKeyPass []byte, allowEmptyPass bool) (string, strin
 		return "", "", NewError("Failed to Compose Pub Key: " + errWrPubKey.Error())
 	} //end if
 	pubDataKey = BytTrimWhitespaces(pubDataKey)
-	if(pubDataKey == nil) {
+	if(BytesEmpty(pubDataKey)) {
 		return "", "", NewError("Pub Key is Empty")
 	} //end if
 	//--
@@ -94,6 +94,9 @@ func SignifyVerify(pubkeyTxt []byte, signatureText []byte, isDetached bool, data
 	//--
 	defer PanicHandler()
 	//--
+	if(BytesEmpty(pubkeyTxt)) {
+		return NewError("Failed, Public Key is Null")
+	} //end if
 	errParsePubKey, pubKey := SignifyParsePublicKey(pubkeyTxt)
 	if(errParsePubKey != nil) {
 		return errParsePubKey
@@ -102,16 +105,16 @@ func SignifyVerify(pubkeyTxt []byte, signatureText []byte, isDetached bool, data
 		return NewError("Failed to Parse Public Key, Null")
 	} //end if
 	//--
-	if(BytTrimWhitespaces(signatureText) == nil) {
+	if(BytesEmpty(BytTrimWhitespaces(signatureText))) {
 		return NewError("Signature Text is Empty")
 	} //end if
 	//-- DO NOT TRIM dataToCheck, it may be binary data !
 	if(isDetached != true) { // embedded
-		if(dataToCheck != nil) {
-			return NewError("Data must Empty for Non-Detached Signature, as the Data is Embedded after the Signature") // see OpenBSD ...
+		if(!BytesEmpty(dataToCheck)) {
+			return NewError("Data must be Empty for Non-Detached Signature, as the Data is Embedded after the Signature") // see OpenBSD ...
 		} //end if
 	} else { // detached
-		if(dataToCheck == nil) {
+		if(BytesEmpty(dataToCheck)) {
 			return NewError("Data is Empty for Detached Signature")
 		} //end if
 	} //end if
@@ -120,7 +123,7 @@ func SignifyVerify(pubkeyTxt []byte, signatureText []byte, isDetached bool, data
 	if(errRdData != nil) {
 		return NewError("Parse Signature Text Failed: " + errRdData.Error())
 	} //end if
-	if(dataBytSgn == nil) {
+	if(BytesEmpty(dataBytSgn)) {
 		return NewError("Parse Signature Text Failed: Signature is Null")
 	} //end if
 	commentData = StrTrimWhitespaces(commentData)
@@ -145,7 +148,7 @@ func SignifyVerify(pubkeyTxt []byte, signatureText []byte, isDetached bool, data
 		} //end if
 		dataToCheck = arrData[1]
 		arrData = nil
-		if(BytTrimWhitespaces(dataToCheck) == nil) {
+		if(BytesEmpty(BytTrimWhitespaces(dataToCheck))) {
 			return NewError("Parse Signature with Data Text Failed: Invalid Data Part")
 		} //end if
 		//--
@@ -176,6 +179,12 @@ func SignifySign(privKeyTxt []byte, privKeyPass []byte, pubkeyTxt []byte, dataTo
 	//--
 	defer PanicHandler()
 	//--
+	if(BytesEmpty(privKeyTxt)) {
+		return NewError("Failed, Private Key is Null"), ""
+	} //end if
+	//--
+	// do not check if pass is null, must allow also empty pass as the generate keys allow this, by example for very special cases such as DNS Dkim Server ...
+	//--
 	errParsePrivKey, privKey := SignifyParsePrivateKey(privKeyTxt, privKeyPass)
 	if(errParsePrivKey != nil) {
 		return errParsePrivKey, ""
@@ -185,11 +194,11 @@ func SignifySign(privKeyTxt []byte, privKeyPass []byte, pubkeyTxt []byte, dataTo
 	} //end if
 	//--
 	pubkeyTxt = BytTrimWhitespaces(pubkeyTxt)
-	if(pubkeyTxt == nil) {
+	if(BytesEmpty(pubkeyTxt)) {
 		return NewError("Public Key Text is Empty, Null"), ""
 	} //end if
 	//--
-	if(dataToSign == nil) {
+	if(BytesEmpty(dataToSign)) {
 		return nil, ""
 	} //end if
 	//--
@@ -205,7 +214,7 @@ func SignifySign(privKeyTxt []byte, privKeyPass []byte, pubkeyTxt []byte, dataTo
 	} //end if
 	//--
 	bytSignature := signify.MarshalSignature(signature)
-	if(bytSignature == nil) {
+	if(BytesEmpty(bytSignature)) {
 		return NewError("Sign Marshal Signature Failed, Null"), ""
 	} //end if
 	//--
@@ -213,7 +222,7 @@ func SignifySign(privKeyTxt []byte, privKeyPass []byte, pubkeyTxt []byte, dataTo
 	if(errWrSgn != nil) {
 		return errWrSgn, ""
 	} //end if
-	if(signedData == nil) {
+	if(BytesEmpty(signedData)) {
 		return NewError("Sign Signature Failed, Null"), ""
 	} //end if
 	//--
@@ -221,6 +230,9 @@ func SignifySign(privKeyTxt []byte, privKeyPass []byte, pubkeyTxt []byte, dataTo
 		signedData = append(signedData, []byte(dataToSign)...)
 	} else {
 		signedData = BytTrimWhitespaces(signedData)
+	} //end if
+	if(BytesEmpty(signedData)) {
+		return NewError("Sign Signature Failed, Empty"), ""
 	} //end if
 	//--
 	dataToVfy := dataToSign
@@ -245,7 +257,7 @@ func SignifyParsePrivateKey(privKeyTxt []byte, privKeyPass []byte) (error, *sign
 	defer PanicHandler()
 	//--
 	privKeyTxt = BytTrimWhitespaces(privKeyTxt)
-	if(privKeyTxt == nil) {
+	if(BytesEmpty(privKeyTxt)) {
 		return NewError("Private Key Text is Empty, Null"), nil
 	} //end if
 	//--
@@ -253,11 +265,8 @@ func SignifyParsePrivateKey(privKeyTxt []byte, privKeyPass []byte) (error, *sign
 	if(errRdSgn != nil) {
 		return NewError("Parse Private Key Text Failed: " + errRdSgn.Error()), nil
 	} //end if
-	if(sRawPrivKey == nil) {
+	if(BytesEmpty(sRawPrivKey)) {
 		return NewError("Parse Private Key Text Failed: PrivKey is Null"), nil
-	} //end if
-	if(len(sRawPrivKey) <= 0) {
-		return NewError("Parse Private Key Text Failed: PrivKey is Empty"), nil
 	} //end if
 	commentPrivKey = StrTrimWhitespaces(commentPrivKey)
 	if(commentPrivKey == "") {
@@ -289,7 +298,12 @@ func SignifyGetPrivateKey(privKeyTxt []byte, privKeyPass []byte) (error, ed25519
 		return NewError("Failed to Parse Private Key, Null"), nil, nil
 	} //end if
 	//--
-	ed25519PrivKey := ed25519.PrivateKey(privKey.Bytes[:])
+	var bytPrivKey []byte = privKey.Bytes[:]
+	if(BytesEmpty(bytPrivKey)) {
+		return NewError("Failed to Parse Private Key, Empty"), nil, nil
+	} //end if
+	//--
+	ed25519PrivKey := ed25519.PrivateKey(bytPrivKey)
 	if(ed25519PrivKey == nil) {
 		return NewError("Failed to Assert Private Key, Null"), nil, nil
 	} //end if
@@ -317,7 +331,7 @@ func SignifyParsePublicKey(pubkeyTxt []byte) (error, *signify.PublicKey) { // RA
 	defer PanicHandler()
 	//--
 	pubkeyTxt = BytTrimWhitespaces(pubkeyTxt)
-	if(pubkeyTxt == nil) {
+	if(BytesEmpty(pubkeyTxt)) {
 		return NewError("Public Key Text is Empty, Null"), nil
 	} //end if
 	//--
@@ -325,11 +339,8 @@ func SignifyParsePublicKey(pubkeyTxt []byte) (error, *signify.PublicKey) { // RA
 	if(errRdSgn != nil) {
 		return NewError("Parse Public Key Text Failed: " + errRdSgn.Error()), nil
 	} //end if
-	if(sRawPubKey == nil) {
+	if(BytesEmpty(sRawPubKey)) {
 		return NewError("Parse Public Key Text Failed: PubKey is Null"), nil
-	} //end if
-	if(len(sRawPubKey) <= 0) {
-		return NewError("Parse Public Key Text Failed: PubKey is Empty"), nil
 	} //end if
 	commentPubKey = StrTrimWhitespaces(commentPubKey)
 	if(commentPubKey == "") {
@@ -361,7 +372,12 @@ func SignifyGetPublicKey(pubkeyTxt []byte) (error, ed25519.PublicKey) { // PEM f
 		return NewError("Failed to Parse Public Key, Null"), nil
 	} //end if
 	//--
-	ed25519PubKey := ed25519.PublicKey(pubKey.Bytes[:])
+	var bytPubKey []byte = pubKey.Bytes[:]
+	if(BytesEmpty(bytPubKey)) {
+		return NewError("Failed to Parse Public Key, Empty"), nil
+	} //end if
+	//--
+	ed25519PubKey := ed25519.PublicKey(bytPubKey)
 	if(ed25519PubKey == nil) {
 		return NewError("Failed to Assert Public Key, Null"), nil
 	} //end if

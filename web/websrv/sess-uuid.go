@@ -1,7 +1,7 @@
 
 // GO Lang :: SmartGo / Web Server / Session-UUID :: Smart.Go.Framework
 // (c) 2020-present unix-world.org
-// r.20260829.2358 :: STABLE
+// r.20261015.2358 :: STABLE
 
 // Req: go 1.16 or later (embed.FS is N/A on Go 1.15 or lower)
 package websrv
@@ -17,7 +17,7 @@ import (
 
 
 const (
-	REGEX_SESS_UUID_COOKIE_VALID_VALUE string = `^[A-Za-z0-9\.]+` // B62
+	REGEX_SESS_UUID_COOKIE_VALID_VALUE string = `^[A-Za-z0-9\.]+` // B62 + dot for separing CRC64e
 )
 
 
@@ -64,12 +64,12 @@ func IsSessUUIDCookieValid(crrUUIDCookieVal string, clientIdentCrc64 string) boo
 	if(len(clientIdentCrc64) != 13) {
 		return false
 	} //end if
-	//--
+	//-- sync with php ; {{{SYNC-VISITOR-UUID-COOKIE-VALIDATION}}}
 	if((smart.StrTrimWhitespaces(crrUUIDCookieVal) == "") || (len(crrUUIDCookieVal) < 40) || (len(crrUUIDCookieVal) > 70) || (!smart.StrRegexMatch(REGEX_SESS_UUID_COOKIE_VALID_VALUE, crrUUIDCookieVal))) { // if sh3a224 (b62) is mostly ~ 38 characters ; be flexible as +/- 4 characters (34..52 bytes)
 		return false
 	} //end if
 	//--
-	if(!smart.StrStartsWith(crrUUIDCookieVal, clientIdentCrc64 + ".")) {
+	if(!smart.StrStartsWith(crrUUIDCookieVal, clientIdentCrc64 + ".")) { // sync with PHP ; the uuid cookie prefix must be the CRC64e of Client Ident
 		return false
 	} //end if
 	//--
@@ -79,8 +79,8 @@ func IsSessUUIDCookieValid(crrUUIDCookieVal string, clientIdentCrc64 string) boo
 
 
 func HashCrc64ClientIdent(r *http.Request) string { // this creates a CRC64 hash based on client safe signature that will be used as prefix to ensure other client can't use the same cookie that in combination with the auth cookie to allow login forgery
-	//--
-	return smart.Crc64eB36(smart.DateNowNoTimeUtc() + smart.INVALID_CHARACTER + GetClientIdentAppSafeSignature(r)) // max 13 chars
+	//-- sync with php ; {{{SYNC-CLIENT-IDENT-HASH-CRC64E}}}
+	return smart.Crc64eB36(smart.DateNowNoTimeUtc() + smart.VERTICAL_TAB + GetClientIdentSignature(r)) // max 13 chars ; will use the: YYYY-MM-DD and the clientIP + uaSignature
 	//--
 } //END FUNCTION
 

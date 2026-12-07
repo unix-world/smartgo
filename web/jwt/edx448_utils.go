@@ -1,6 +1,7 @@
+
 package jwt
 
-// added by unixman r.20250107
+// added by unixman r.20250107 # modified r.20260922
 
 import (
 	"errors"
@@ -18,49 +19,56 @@ var (
 
 //-- unixman
 
-func GenerateEdzxPrivateAndPublicKeys(secret []byte) (edx448.PrivateKey, []byte, error) {
-	pK, errK := GenerateEdzxPrivateKey(secret)
-	if(errK != nil) {
-		return nil, nil, errK
-	}
-	if(pK == nil) {
-		return nil, nil, errors.New("Private Key is NULL")
-	}
-	pbKey := GetEdzxPublicKeyFromPrivateKeyToBytes(pK)
-	if(pbKey == nil) {
-		return nil, nil, errors.New("Public Key is NULL")
-	}
-	return pK, pbKey, nil
-}
-
-func GenerateEdzxPrivateKey(secret []byte) (edx448.PrivateKey, error) {
-	var privKey edx448.PrivateKey = nil
-	var errKey error = nil
-	if(secret != nil) {
+func GenerateEdzxPrivateAndPublicKeys(secret []byte) (edx448.PrivateKey, edx448.PublicKey, error) {
+	defer panicHandler() // by unixman
+	var privKey edx448.PrivateKey
+	if(len(secret) > 0) {
 		if(len(secret) != edx448.SeedSize) {
-			return nil, errors.New("Secret Key Size must be 57 bytes")
+			return nil, nil, errors.New("Secret Key Size must be 57 bytes")
 		}
 		privKey = edx448.NewKeyFromSeed([]byte(secret))
 	} else {
+		var errKey error = nil
 		_, privKey, errKey = edx448.GenerateKey(crand.Reader)
+		if(errKey != nil) {
+			return nil, nil, errKey
+		}
 	}
-	if(errKey != nil) {
-		return nil, errKey
+	if(len(privKey) <= 0) {
+		return nil, nil, errors.New("Private Key is Null")
 	}
-	if(privKey == nil) {
-		return nil, errors.New("Failed to generate a Private Key")
+	pubKey := GetEdzxPublicKeyFromPrivateKey(privKey)
+	if(len(pubKey) <= 0) {
+		return nil, nil, errors.New("Public Key is Null")
 	}
-	return privKey, nil
+	return privKey, pubKey, nil
 }
 
-func GetEdzxPublicKeyFromPrivateKeyToBytes(privateKey edx448.PrivateKey) []byte {
-	publicKey := privateKey.Public()
-	return []byte(publicKey.(edx448.PublicKey))
+func GetEdzxPublicKeyFromPrivateKey(privateKey edx448.PrivateKey) edx448.PublicKey {
+	defer panicHandler() // by unixman
+	return edx448.GetPublicKeyFromPrivateKey(privateKey)
+}
+
+func GetEdzxPrivateKeyToBytes(privateKey edx448.PrivateKey) []byte {
+	return edx448.GetPrivateKeyToBytes(privateKey)
+}
+
+func GetEdzxPublicKeyToBytes(publicKey edx448.PublicKey) []byte {
+	return edx448.GetPublicKeyToBytes(publicKey)
+}
+
+func GetEdzxPrivateKeyFromBytes(pKey []byte) edx448.PrivateKey {
+	return edx448.GetPrivateKeyFromBytes(pKey)
 }
 
 func GetEdzxPublicKeyFromBytes(pKey []byte) edx448.PublicKey {
-	return edx448.PublicKey(pKey)
+	return edx448.GetPublicKeyFromBytes(pKey)
 }
 
 //-- #
 
+// Edx448 is not official algo, is a modified algo from Ed448 thus not have PEM support, can be only used with JWT in EdDSA form
+
+//--
+
+// #end

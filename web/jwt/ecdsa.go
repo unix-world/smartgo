@@ -1,0 +1,214 @@
+
+package jwt
+
+// modified by unixman r.20260922
+
+import (
+	"log"
+	"errors"
+
+	"math/big"
+
+	"crypto"
+	"crypto/ecdsa"
+	"crypto/rand"
+
+	"github.com/unix-world/smartgo/crypto/sha3"
+) // {{{SYNC-REGISTER-LIB-CRYPTO-SHA3-UXM-HASHES}}}
+
+var (
+	// Sadly this is missing from crypto/ecdsa compared to crypto/rsa
+	ErrECDSAVerification = errors.New("crypto/ecdsa: verification error")
+)
+
+// SigningMethodECDSA implements the ECDSA family of signing methods.
+// Expects *ecdsa.PrivateKey for signing and *ecdsa.PublicKey for verification
+type SigningMethodECDSA struct {
+	Name      string
+	Hash      crypto.Hash
+	KeySize   int
+	CurveBits int
+}
+
+// Specific instances for EC256 and company
+var (
+	SigningMethodEcP224  *SigningMethodECDSA // by unixman
+	SigningMethodEcP256  *SigningMethodECDSA
+	SigningMethodEcP384  *SigningMethodECDSA
+	SigningMethodEcP521  *SigningMethodECDSA
+
+	SigningMethodEcxP224 *SigningMethodECDSA // by unixman
+	SigningMethodEcxP256 *SigningMethodECDSA // by unixman
+	SigningMethodEcxP384 *SigningMethodECDSA // by unixman
+	SigningMethodEcxP521 *SigningMethodECDSA // by unixman
+)
+
+func init() {
+
+	//-- ES224 (by unixman)
+	SigningMethodEcP224 = &SigningMethodECDSA{"EcP224", crypto.SHA224, 28, 224}
+	RegisterSigningMethod(SigningMethodEcP224.Alg(), func() SigningMethod {
+		return SigningMethodEcP224
+	})
+	//-- ES256
+	SigningMethodEcP256 = &SigningMethodECDSA{"EcP256", crypto.SHA256, 32, 256}
+	RegisterSigningMethod(SigningMethodEcP256.Alg(), func() SigningMethod {
+		return SigningMethodEcP256
+	})
+	//-- ES384
+	SigningMethodEcP384 = &SigningMethodECDSA{"EcP384", crypto.SHA384, 48, 384}
+	RegisterSigningMethod(SigningMethodEcP384.Alg(), func() SigningMethod {
+		return SigningMethodEcP384
+	})
+	//-- ES521
+	SigningMethodEcP521 = &SigningMethodECDSA{"EcP521", crypto.SHA512, 66, 521}
+	RegisterSigningMethod(SigningMethodEcP521.Alg(), func() SigningMethod {
+		return SigningMethodEcP521
+	})
+	//--
+
+	//-- by unixman ; this is fixed above by importing sha3 as _ ;
+	// the original sha3 available in golang.org/x/crypto/sha3 (which is slower than cloudflare circle version used here, does not require specific registration)
+	// {{{SYNC-REGISTER-LIB-CRYPTO-SHA3-UXM-HASHES}}}
+	//--
+	if(sha3.VERSION == "") { // this is just for forcing this library to use the uxm verson of sha3 by import above, safer than using _ as import ;-)
+		log.Println("[WARN]", "JWT EcDSA: SmartGo/Sha3.uxm version is empty")
+	} //end if
+//	crypto.RegisterHash(crypto.SHA3_224, sha3.New224)
+//	crypto.RegisterHash(crypto.SHA3_256, sha3.New256)
+//	crypto.RegisterHash(crypto.SHA3_384, sha3.New384)
+//	crypto.RegisterHash(crypto.SHA3_512, sha3.New512)
+	//--
+	SigningMethodEcxP224 = &SigningMethodECDSA{"EcxP224", crypto.SHA3_224, 28, 224}
+	RegisterSigningMethod(SigningMethodEcxP224.Alg(), func() SigningMethod {
+		return SigningMethodEcxP224
+	})
+	//-- ES256
+	SigningMethodEcxP256 = &SigningMethodECDSA{"EcxP256", crypto.SHA3_256, 32, 256}
+	RegisterSigningMethod(SigningMethodEcxP256.Alg(), func() SigningMethod {
+		return SigningMethodEcxP256
+	})
+	//-- ES384
+	SigningMethodEcxP384 = &SigningMethodECDSA{"EcxP384", crypto.SHA3_384, 48, 384}
+	RegisterSigningMethod(SigningMethodEcxP384.Alg(), func() SigningMethod {
+		return SigningMethodEcxP384
+	})
+	//-- ES521
+	SigningMethodEcxP521 = &SigningMethodECDSA{"EcxP521", crypto.SHA3_512, 66, 521}
+	RegisterSigningMethod(SigningMethodEcxP521.Alg(), func() SigningMethod {
+		return SigningMethodEcxP521
+	})
+	//--
+
+}
+
+func (m *SigningMethodECDSA) Alg() string {
+	return m.Name
+}
+
+// Verify implements token verification for the SigningMethod.
+// For this verify method, key must be an ecdsa.PublicKey struct
+func (m *SigningMethodECDSA) Verify(signingString string, signature string, key interface{}) error {
+	defer panicHandler() // by unixman
+
+	var err error
+
+	// Decode the signature
+	var sig []byte
+	if sig, err = DecodeSegment(signature); err != nil {
+		return err
+	}
+
+	// Get the key
+	var ecdsaKey *ecdsa.PublicKey
+	switch k := key.(type) {
+		case *ecdsa.PublicKey:
+			ecdsaKey = k
+		default:
+			return errors.New("EcDSA Verify: " + ErrInvalidKeyType.Error())
+	}
+
+	//-- unixman
+	if(ecdsaKey == nil) {
+		return errors.New("EcDSA Public Key is Null")
+	}
+	//-- #
+
+	if len(sig) != 2*m.KeySize {
+		return ErrECDSAVerification
+	}
+
+	r := big.NewInt(0).SetBytes(sig[:m.KeySize])
+	s := big.NewInt(0).SetBytes(sig[m.KeySize:])
+
+	// Create hasher
+	if !m.Hash.Available() {
+		return ErrHashUnavailable
+	}
+	hasher := m.Hash.New()
+	hasher.Write([]byte(signingString))
+
+	// Verify the signature
+	if verifystatus := ecdsa.Verify(ecdsaKey, hasher.Sum(nil), r, s); verifystatus {
+		return nil
+	}
+
+	return ErrECDSAVerification
+}
+
+// Sign implements token signing for the SigningMethod.
+// For this signing method, key must be an ecdsa.PrivateKey struct
+func (m *SigningMethodECDSA) Sign(signingString string, key interface{}) (string, error) {
+	defer panicHandler() // by unixman
+
+	// Get the key
+	var ecdsaKey *ecdsa.PrivateKey
+	switch k := key.(type) {
+		case *ecdsa.PrivateKey:
+			ecdsaKey = k
+		default:
+			return "", errors.New("EcDSA Sign: " + ErrInvalidKeyType.Error())
+	}
+
+	//-- unixman
+	if(ecdsaKey == nil) {
+		return "", errors.New("EcDSA Private Key is Null")
+	}
+	//-- #
+
+	//-- unixman, moved from below
+	curveBits := ecdsaKey.Curve.Params().BitSize
+	if m.CurveBits != curveBits {
+		return "", errors.New("EcDSA Sign: " + ErrInvalidKey.Error())
+	}
+	//--
+
+	// Create the hasher
+	if !m.Hash.Available() {
+		return "", ErrHashUnavailable
+	}
+
+	hasher := m.Hash.New()
+	hasher.Write([]byte(signingString))
+
+	// Sign the string and return r, s
+	if r, s, err := ecdsa.Sign(rand.Reader, ecdsaKey, hasher.Sum(nil)); err == nil {
+		keyBytes := curveBits / 8
+		if((curveBits % 8) > 0) {
+			keyBytes += 1
+		}
+
+		// We serialize the outputs (r and s) into big-endian byte arrays
+		// padded with zeros on the left to make sure the sizes work out.
+		// Output must be 2*keyBytes long.
+		out := make([]byte, 2*keyBytes)
+		r.FillBytes(out[0:keyBytes]) // r is assigned to the first half of output.
+		s.FillBytes(out[keyBytes:])  // s is assigned to the second half of output.
+
+		return EncodeSegment(out), nil
+	} else {
+		return "", err
+	}
+}
+
+// #end

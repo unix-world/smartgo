@@ -1,4 +1,4 @@
-<!-- Prism, syntax highlight :: TPL r.20260831 (go) -->
+<!-- Prism, syntax highlight :: TPL r.20261020 (go) -->
 <style>
 .hilite pre {
 	border: 1px solid #F0F0F0;
@@ -29,5 +29,5 @@
 <link rel="stylesheet" type="text/css" href="lib/js/jshilitecode/prism/prism[%%%IF:THEME:?dark|light;%%%]-[###THEME|htmid|lower|html###][%%%/IF:THEME%%%].css" media="none" onload="if(media!='all'){media='all';}">[%%%COMMENT%%%]<!-- Themes: `` | `dark` | `light` -->[%%%/COMMENT%%%]
 <script defer src="lib/js/jshilitecode/prism/prism.js"></script>
 <script defer src="lib/js/jshilitecode/smart-highlight.js"></script>
-<script>jQuery(() => { if(typeof(SmartJS_Custom_Syntax_Highlight) == 'function') { SmartJS_Custom_Syntax_Highlight('[###AREAS|js###]'); } else { console.warn('Syntax Highlight Smart Helper is Missing'); } });</script>[%%%COMMENT%%%]<!-- AREAS must be a jQuery selector, ex: 'body', required -->[%%%/COMMENT%%%]
+<script>smartJ$Dom.$(document).ready(() => { if(typeof(SmartJS_Custom_Syntax_Highlight) == 'function') { SmartJS_Custom_Syntax_Highlight('[###AREAS|js###]'); } else { console.warn('Syntax Highlight Smart Helper is Missing'); } });</script>[%%%COMMENT%%%]<!-- AREAS must be an esQuery selector, ex: 'body', required -->[%%%/COMMENT%%%]
 <!-- # -->

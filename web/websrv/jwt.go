@@ -1,7 +1,7 @@
 
 // GO Lang :: SmartGo / Web Server / JWT :: Smart.Go.Framework
 // (c) 2020-present unix-world.org
-// r.20260829.2358 :: STABLE
+// r.20261015.2358 :: STABLE
 
 // Req: go 1.16 or later (embed.FS is N/A on Go 1.15 or lower)
 package websrv
@@ -19,55 +19,84 @@ import (
 const (
 	JwtDefaultExpirationMinutes int64 = 60 * 24 		//   1440 m =   1 d
 	JwtMaxExpirationMinutes 	int64 = 60 * 24 * 360 	// 518400 m = 360 d
-	JwtMinExpirationMinutes 	int64 = 1 				//      1 m
+	JwtMinExpirationMinutes 	int64 =  1 				//      1 m
 
 	JwtMinLength 				uint16 =  128 			// {{{SYNC-AUTH-JWT-MIN-ALLOWED-LEN}}}
 	JwtMaxLength 				uint16 = 1280 			// {{{SYNC-AUTH-JWT-MAX-ALLOWED-LEN}}}
 
 	JwtRegexSerial 				string = `^[A-Z0-9]{10}\-[A-Z0-9]{10}$`
+
+	JwtAlgoHmacSha224 			string = "HS224"
+	JwtAlgoHmacSha256 			string = "HS256"
+	JwtAlgoHmacSha384 			string = "HS384"
+	JwtAlgoHmacSha512 			string = "HS512"
+
+	JwtAlgoHmacSh3a224 			string = "H3S224"
+	JwtAlgoHmacSh3a256 			string = "H3S256"
+	JwtAlgoHmacSh3a384 			string = "H3S384"
+	JwtAlgoHmacSh3a512 			string = "H3S512"
+
+	JwtAlgoSHAKE128X 			string = "SHAKE128X"
+	JwtAlgoSHAKE256X 			string = "SHAKE256X"
+
+	JwtAlgoEdDSA25519 			string = "Ed25519"
+	JwtAlgoEdDSA448 			string = "Ed448"
+
+	JwtAlgoEdDSAx25519 			string = "Edx25519"
+	JwtAlgoEdDSAx448 			string = "Edx448"
+
+	JwtAlgoEcDSA224 			string = "EcP224" // EcDSA-P224
+	JwtAlgoEcDSA256 			string = "EcP256" // EcDSA-P256
+	JwtAlgoEcDSA384 			string = "EcP384" // EcDSA-P384
+	JwtAlgoEcDSA521 			string = "EcP521" // EcDSA-P521
+
+	JwtAlgoEcDSAx224 			string = "EcxP224" // EcDSA-P224/sha3
+	JwtAlgoEcDSAx256 			string = "EcxP256" // EcDSA-P256/sha3
+	JwtAlgoEcDSAx384 			string = "EcxP384" // EcDSA-P384/sha3
+	JwtAlgoEcDSAx521 			string = "EcxP521" // EcDSA-P521/sha3
 )
 
 var (
-	authJwtAlgo string = "" // if this is empty, will dissalow JWT use ; allowed values: "Edx448" ; "Ed448" ; "Edx25519" ; "Ed25519" ; "H3S512" ; "H3S384" ; "H3S256" ; "H3S224" ; "HS384" ; "HS224"
+	authJwtAlgo string = "" // if this is empty, will dissalow JWT use ; allowed values: "Edx448" ; "Ed448" ; "Edx25519" ; "Ed25519" ; SHAKE256X ; "SHAKE128X" ; "H3S512" ; "H3S384" ; "H3S256" ; "H3S224" ; "HS512" ; "HS384" ; "HS256" ; "HS224" ; "EcP224" ; "EcxP224" ; "EcP256" ; "EcxP256" ; "EcP384" ; "EcxP384" ; "EcP521" ; "EcxP521"
 )
 
 type JwtClaims struct {
-	Username string `json:"usr"`
+	Username 		string 		`json:"usr"`
 	jwt.RegisteredClaims
 }
 
 type JwtData struct {
-	Type  		string 		`json:"type"`
-	Size 		uint64 		`json:"size"`
-	Token 		string 		`json:"token"`
-	TimeNow     int64 		`json:"timeNow"`
-	ExpMinutes 	int64 		`json:"expMinutes"`
-	ExpAt 		string 		`json:"expAt"`
-	PublicKey 	string 		`json:"publicKey,omitempty"`
-	MetaInfo 	JwtClaims 	`json:"metaInfo"`
+	Type  			string 		`json:"type"`
+	Size 			uint64 		`json:"size"`
+	Token 			string 		`json:"token"`
+	TimeNow     	int64 		`json:"timeNow"`
+	ExpMinutes 		int64 		`json:"expMinutes"`
+	ExpAt 			string 		`json:"expAt"`
+	PublicKey 		string 		`json:"publicKey,omitempty"`
+	MetaInfo 		JwtClaims 	`json:"metaInfo"`
 }
 
 type JwtTokenData struct {
-	Error      error  `json:"error,omitempty"`
-	Type       string `json:"-"`
-	Algo       string `json:"algo"`
-	ID         string `json:"serial,omitempty"`
-	Issuer     string `json:"issuer,omitempty"`
-	Created    string `json:"created,omitempty"`
-	ICreated   int64  `json:"-"`
-	IExpires   int64  `json:"-"`
-	Expires    string `json:"expires,omitempty"`
-	UserName   string `json:"userName"`
-	Audience []string `json:"audience"`
+	Error 			error  		`json:"error,omitempty"`
+	Type 			string 		`json:"-"`
+	Algo 			string 		`json:"algo"`
+	ID 				string 		`json:"serial,omitempty"`
+	Issuer 			string 		`json:"issuer,omitempty"`
+	Created 		string 		`json:"created,omitempty"`
+	ICreated 		int64  		`json:"-"`
+	IExpires 		int64  		`json:"-"`
+	Expires 		string 		`json:"expires,omitempty"`
+	UserName 		string 		`json:"userName"`
+	Audience 		[]string 	`json:"audience"`
 }
 
 type JwtAudience struct {
-	Error        error
-	IpList       string
-	Area         string
-	Privileges   string
-	Restrictions string
-	Xtras        string
+	Error 			error
+	IpList 			string
+	Area 			string
+	Privileges 		string
+	Restrictions 	string
+	Xtras 			string
 }
 
 //-----
@@ -547,17 +576,28 @@ func JwtNew(jwtSignMethod string, expirationMinutes int64, clientIP string, dom 
 	var tokenErr error = smart.NewError("Token Not Generated")
 	var publicKey string = ""
 	var havePublicKey bool = false
-	token = jwt.NewWithClaims(jwt.GetSigningMethod(jwtSignMethod), &claims)
+	jwtMet := jwt.GetSigningMethod(jwtSignMethod)
+	if(jwtMet == nil) {
+		return noData, smart.NewError("Unsupported JWT Method (" + jwtSignMethod + ")")
+	} //end if
+	token = jwt.NewWithClaims(jwtMet, &claims)
 	if(token == nil) {
 		return noData, smart.NewError("Token is NULL")
 	} //end if
 	switch(jwtSignMethod) {
-		case "HS224":  fallthrough // sha-224
-		case "HS384":  fallthrough // sha-384
-		case "H3S224": fallthrough // sha3-224
-		case "H3S256": fallthrough // sha3-256
-		case "H3S384": fallthrough // sha3-384
-		case "H3S512": // sha3-512
+		//-- sha2
+		case JwtAlgoHmacSha224:     fallthrough // sha-224
+		case JwtAlgoHmacSha256:     fallthrough // sha-256
+		case JwtAlgoHmacSha384:     fallthrough // sha-384
+		case JwtAlgoHmacSha512:     fallthrough // sha-512
+		//-- sha3
+		case JwtAlgoHmacSh3a224: 	fallthrough // sha3-224
+		case JwtAlgoHmacSh3a256: 	fallthrough // sha3-256
+		case JwtAlgoHmacSh3a384: 	fallthrough // sha3-384
+		case JwtAlgoHmacSh3a512: 	fallthrough // sha3-512
+		//-- sha3/shake
+		case JwtAlgoSHAKE128X: 		fallthrough // shake128x
+		case JwtAlgoSHAKE256X: 					// shake256x
 			//-- {{{SYNC-JWT-HS*-KEYS}}}
 			if(len(safeKey) != 64) { // {{{SYNC-JWT-HS-KEY-LEN}}}
 				return noData, smart.NewError("Derived Private Key (" + jwtSignMethod + ") ERR: `Key Size must be 64 bytes`")
@@ -565,7 +605,8 @@ func JwtNew(jwtSignMethod string, expirationMinutes int64, clientIP string, dom 
 			//-- #
 			tokenString, tokenErr = token.SignedString([]byte(safeKey))
 			break
-		case "Ed25519":
+		//-- eddsa
+		case JwtAlgoEdDSA25519: // ed25519
 			havePublicKey = true
 			//-- {{{SYNC-JWT-ED25519-KEYS}}}
 			pK, pbKey, errK := jwt.GenerateEdPrivateAndPublicKeys([]byte(safeKey))
@@ -573,19 +614,19 @@ func JwtNew(jwtSignMethod string, expirationMinutes int64, clientIP string, dom 
 				return noData, smart.NewError("Private Key (" + jwtSignMethod + ") ERR: `" + errK.Error() + "`")
 			} //end if
 			if(pK == nil) {
-				return noData, smart.NewError("Private Key is NULL")
+				return noData, smart.NewError("Private Key (" + jwtSignMethod + ") is Null")
 			} //end if
 			if(len(pbKey) != int(dKeyLen)) {
 				return noData, smart.NewError("Public Key has an Invalid Size [" + smart.ConvertIntToStr(len(pbKey) * 8) + " bit]")
 			} //end if
 			publicKey = smart.StrTrimWhitespaces(smart.Base64Encode(string(pbKey)))
 			if(publicKey == "") {
-				return noData, smart.NewError("Public Key (" + jwtSignMethod + ") is Empty")
+				return noData, smart.NewError("Public Key B64 (" + jwtSignMethod + ") is Empty")
 			} //end if
 			//-- #
 			tokenString, tokenErr = token.SignedString(pK)
 			break
-		case "Edx25519":
+		case JwtAlgoEdDSAx25519: // edx25519
 			havePublicKey = true
 			//-- {{{SYNC-JWT-EDX25519-KEYS}}}
 			pK, pbKey, errK := jwt.GenerateEdxPrivateAndPublicKeys([]byte(safeKey))
@@ -593,19 +634,19 @@ func JwtNew(jwtSignMethod string, expirationMinutes int64, clientIP string, dom 
 				return noData, smart.NewError("Private Key (" + jwtSignMethod + ") ERR: `" + errK.Error() + "`")
 			} //end if
 			if(pK == nil) {
-				return noData, smart.NewError("Private Key is NULL")
+				return noData, smart.NewError("Private Key (" + jwtSignMethod + ") is Null")
 			} //end if
 			if(len(pbKey) != int(dKeyLen)) {
 				return noData, smart.NewError("Public Key has an Invalid Size [" + smart.ConvertIntToStr(len(pbKey) * 8) + " bit]")
 			} //end if
 			publicKey = smart.StrTrimWhitespaces(smart.Base64Encode(string(pbKey)))
 			if(publicKey == "") {
-				return noData, smart.NewError("Public Key (" + jwtSignMethod + ") is Empty")
+				return noData, smart.NewError("Public Key B64 (" + jwtSignMethod + ") is Empty")
 			} //end if
 			//-- #
 			tokenString, tokenErr = token.SignedString(pK)
 			break
-		case "Ed448":
+		case JwtAlgoEdDSA448: // ed448
 			havePublicKey = true
 			//-- {{{SYNC-JWT-ED448-KEYS}}}
 			pK, pbKey, errK := jwt.GenerateEdzPrivateAndPublicKeys([]byte(safeKey))
@@ -613,19 +654,19 @@ func JwtNew(jwtSignMethod string, expirationMinutes int64, clientIP string, dom 
 				return noData, smart.NewError("Private Key (" + jwtSignMethod + ") ERR: `" + errK.Error() + "`")
 			} //end if
 			if(pK == nil) {
-				return noData, smart.NewError("Private Key is NULL")
+				return noData, smart.NewError("Private Key (" + jwtSignMethod + ") is Null")
 			} //end if
 			if(len(pbKey) != int(dKeyLen)) {
 				return noData, smart.NewError("Public Key has an Invalid Size [" + smart.ConvertIntToStr(len(pbKey) * 8) + " bit]")
 			} //end if
 			publicKey = smart.StrTrimWhitespaces(smart.Base64Encode(string(pbKey)))
 			if(publicKey == "") {
-				return noData, smart.NewError("Public Key (" + jwtSignMethod + ") is Empty")
+				return noData, smart.NewError("Public Key B64 (" + jwtSignMethod + ") is Empty")
 			} //end if
 			//-- #
 			tokenString, tokenErr = token.SignedString(pK)
 			break
-		case "Edx448":
+		case JwtAlgoEdDSAx448: // edx448
 			havePublicKey = true
 			//-- {{{SYNC-JWT-EDX448-KEYS}}}
 			pK, pbKey, errK := jwt.GenerateEdzxPrivateAndPublicKeys([]byte(safeKey))
@@ -633,18 +674,54 @@ func JwtNew(jwtSignMethod string, expirationMinutes int64, clientIP string, dom 
 				return noData, smart.NewError("Private Key (" + jwtSignMethod + ") ERR: `" + errK.Error() + "`")
 			} //end if
 			if(pK == nil) {
-				return noData, smart.NewError("Private Key is NULL")
+				return noData, smart.NewError("Private Key (" + jwtSignMethod + ") is Null")
 			} //end if
 			if(len(pbKey) != int(dKeyLen)) {
 				return noData, smart.NewError("Public Key has an Invalid Size [" + smart.ConvertIntToStr(len(pbKey) * 8) + " bit]")
 			} //end if
 			publicKey = smart.StrTrimWhitespaces(smart.Base64Encode(string(pbKey)))
 			if(publicKey == "") {
-				return noData, smart.NewError("Public Key (" + jwtSignMethod + ") is Empty")
+				return noData, smart.NewError("Public Key B64 (" + jwtSignMethod + ") is Empty")
 			} //end if
 			//-- #
 			tokenString, tokenErr = token.SignedString(pK)
 			break
+		//-- ecdsa
+		case JwtAlgoEcDSA224:  fallthrough // EcDSA-P224
+		case JwtAlgoEcDSA256:  fallthrough // EcDSA-P256
+		case JwtAlgoEcDSA384:  fallthrough // EcDSA-P384
+		case JwtAlgoEcDSA521:  fallthrough // EcDSA-P521
+		case JwtAlgoEcDSAx224: fallthrough // EcDSA-P224/sha3
+		case JwtAlgoEcDSAx256: fallthrough // EcDSA-P256/sha3
+		case JwtAlgoEcDSAx384: fallthrough // EcDSA-P384/sha3
+		case JwtAlgoEcDSAx521: 			   // EcDSA-P521/sha3
+			havePublicKey = true
+			//-- {{{SYNC-JWT-ECDSA-KEYS}}}
+			pK, pbKey, errK := jwt.GenerateEcPrivateAndPublicKeys(smart.StrToLower(jwtSignMethod), []byte(safeKey))
+			if(errK != nil) {
+				return noData, smart.NewError("Private Key (" + jwtSignMethod + ") ERR: `" + errK.Error() + "`")
+			} //end if
+			if(len(pK) <= 0) {
+				return noData, smart.NewError("Private Key (" + jwtSignMethod + ") is Empty")
+			} //end if
+			if(len(pbKey) <= 0) { // DO NOT CHECK here for the public key length, curves has a complicate mechanism ; just check if empty
+				return noData, smart.NewError("Public Key (" + jwtSignMethod + ") is Empty")
+			} //end if
+			publicKey = smart.StrTrimWhitespaces(smart.Base64Encode(string(pbKey)))
+			if(publicKey == "") {
+				return noData, smart.NewError("Public Key B64 (" + jwtSignMethod + ") is Empty")
+			} //end if
+			pEcK, errPEcK := jwt.GetEcPrivateKeyFromBytes(pK)
+			if(errPEcK != nil) {
+				return noData, smart.NewError("Private Key (" + jwtSignMethod + ") Failed: `" + errPEcK.Error() + "`")
+			} //end if
+			if(pEcK == nil) {
+				return noData, smart.NewError("Private Key (" + jwtSignMethod + ") is Null")
+			} //end if
+			//-- #
+			tokenString, tokenErr = token.SignedString(pEcK)
+			break
+		//-- other, unsupported
 		default:
 			return noData, smart.NewError("Unsupported JWT Algorithm: `" + jwtSignMethod + "`")
 	} //end switch
@@ -687,7 +764,7 @@ func JwtNew(jwtSignMethod string, expirationMinutes int64, clientIP string, dom 
 
 func jwtVerify(tokenString string, jwtSignMethod string, clientIP string, dom string, port string, userName string, userPrivKey string, publicKey string) error {
 	//--
-	// publicKey is required just for Ed* ; should be empty for HS*
+	// publicKey is required just for Ed* and Ec* ; should be empty for HS*
 	//--
 	defer smart.PanicHandler() // req. by base64 decode, inside JWT with malformed data
 	//--
@@ -758,12 +835,19 @@ func jwtVerify(tokenString string, jwtSignMethod string, clientIP string, dom st
 	var errTkn error = smart.NewError("Token Not Verified")
 	//--
 	switch(jwtSignMethod) {
-		case "HS224":  fallthrough // sha-224
-		case "HS384":  fallthrough // sha-384
-		case "H3S224": fallthrough // sha3-224
-		case "H3S256": fallthrough // sha3-256
-		case "H3S384": fallthrough // sha3-384
-		case "H3S512": // sha3-512
+		//-- sha2
+		case JwtAlgoHmacSha224: 	fallthrough // sha-224
+		case JwtAlgoHmacSha256: 	fallthrough // sha-256
+		case JwtAlgoHmacSha384: 	fallthrough // sha-384
+		case JwtAlgoHmacSha512: 	fallthrough // sha-512
+		//-- sha3
+		case JwtAlgoHmacSh3a224: 	fallthrough // sha3-224
+		case JwtAlgoHmacSh3a256: 	fallthrough // sha3-256
+		case JwtAlgoHmacSh3a384: 	fallthrough // sha3-384
+		case JwtAlgoHmacSh3a512: 	fallthrough // sha3-512
+		//-- sha3/shake
+		case JwtAlgoSHAKE128X: 		fallthrough // shake128x
+		case JwtAlgoSHAKE256X: 					// shake256x
 			//-- {{{SYNC-JWT-HS*-KEYS}}}
 			if(len(safeKey) != 64) { // {{{SYNC-JWT-HS-KEY-LEN}}}
 				return smart.NewError("Derived Private Key (" + jwtSignMethod + ") ERR: `Key Size must be 64 bytes`")
@@ -774,7 +858,8 @@ func jwtVerify(tokenString string, jwtSignMethod string, clientIP string, dom st
 				return ky, nil
 			})
 			break
-		case "Ed25519":
+		//-- eddsa
+		case JwtAlgoEdDSA25519: // ed25519
 			if(publicKey == "") {
 				//-- {{{SYNC-JWT-ED25519-KEYS}}}
 				_, pbKey, errK := jwt.GenerateEdPrivateAndPublicKeys([]byte(safeKey))
@@ -782,11 +867,11 @@ func jwtVerify(tokenString string, jwtSignMethod string, clientIP string, dom st
 					return smart.NewError("Private Key (" + jwtSignMethod + ") ERR: `" + errK.Error() + "`")
 				} //end if
 				if(len(pbKey) != int(dKeyLen)) {
-					return smart.NewError("Public Key has an Invalid Size [" + smart.ConvertIntToStr(len(pbKey) * 8) + " bit]")
+					return smart.NewError("Public Key (" + jwtSignMethod + ") has an Invalid Size [" + smart.ConvertIntToStr(len(pbKey) * 8) + " bit]")
 				} //end if
 				publicKey = smart.StrTrimWhitespaces(smart.Base64Encode(string(pbKey)))
 				if(publicKey == "") {
-					return smart.NewError("Public Key (" + jwtSignMethod + ") is Empty")
+					return smart.NewError("Public Key B64 (" + jwtSignMethod + ") is Empty")
 				} //end if
 				//-- #
 			} //end if
@@ -797,7 +882,7 @@ func jwtVerify(tokenString string, jwtSignMethod string, clientIP string, dom st
 				return ky, nil
 			})
 			break
-		case "Edx25519":
+		case JwtAlgoEdDSAx25519: // edx25519
 			if(publicKey == "") {
 				//-- {{{SYNC-JWT-EDX25519-KEYS}}}
 				_, pbKey, errK := jwt.GenerateEdxPrivateAndPublicKeys([]byte(safeKey))
@@ -805,11 +890,11 @@ func jwtVerify(tokenString string, jwtSignMethod string, clientIP string, dom st
 					return smart.NewError("Private Key (" + jwtSignMethod + ") ERR: `" + errK.Error() + "`")
 				} //end if
 				if(len(pbKey) != int(dKeyLen)) {
-					return smart.NewError("Public Key has an Invalid Size [" + smart.ConvertIntToStr(len(pbKey) * 8) + " bit]")
+					return smart.NewError("Public Key (" + jwtSignMethod + ") has an Invalid Size [" + smart.ConvertIntToStr(len(pbKey) * 8) + " bit]")
 				} //end if
 				publicKey = smart.StrTrimWhitespaces(smart.Base64Encode(string(pbKey)))
 				if(publicKey == "") {
-					return smart.NewError("Public Key (" + jwtSignMethod + ") is Empty")
+					return smart.NewError("Public Key B64 (" + jwtSignMethod + ") is Empty")
 				} //end if
 				//-- #
 			} //end if
@@ -820,7 +905,7 @@ func jwtVerify(tokenString string, jwtSignMethod string, clientIP string, dom st
 				return ky, nil
 			})
 			break
-		case "Ed448":
+		case JwtAlgoEdDSA448: // ed448
 			if(publicKey == "") {
 				//-- {{{SYNC-JWT-ED448-KEYS}}}
 				_, pbKey, errK := jwt.GenerateEdzPrivateAndPublicKeys([]byte(safeKey))
@@ -828,11 +913,11 @@ func jwtVerify(tokenString string, jwtSignMethod string, clientIP string, dom st
 					return smart.NewError("Private Key (" + jwtSignMethod + ") ERR: `" + errK.Error() + "`")
 				} //end if
 				if(len(pbKey) != int(dKeyLen)) {
-					return smart.NewError("Public Key has an Invalid Size [" + smart.ConvertIntToStr(len(pbKey) * 8) + " bit]")
+					return smart.NewError("Public Key (" + jwtSignMethod + ") has an Invalid Size [" + smart.ConvertIntToStr(len(pbKey) * 8) + " bit]")
 				} //end if
 				publicKey = smart.StrTrimWhitespaces(smart.Base64Encode(string(pbKey)))
 				if(publicKey == "") {
-					return smart.NewError("Public Key (" + jwtSignMethod + ") is Empty")
+					return smart.NewError("Public Key B64 (" + jwtSignMethod + ") is Empty")
 				} //end if
 				//-- #
 			} //end if
@@ -843,7 +928,7 @@ func jwtVerify(tokenString string, jwtSignMethod string, clientIP string, dom st
 				return ky, nil
 			})
 			break
-		case "Edx448":
+		case JwtAlgoEdDSAx448: // edx448
 			if(publicKey == "") {
 				//-- {{{SYNC-JWT-EDX448-KEYS}}}
 				_, pbKey, errK := jwt.GenerateEdzxPrivateAndPublicKeys([]byte(safeKey))
@@ -851,11 +936,11 @@ func jwtVerify(tokenString string, jwtSignMethod string, clientIP string, dom st
 					return smart.NewError("Private Key (" + jwtSignMethod + ") ERR: `" + errK.Error() + "`")
 				} //end if
 				if(len(pbKey) != int(dKeyLen)) {
-					return smart.NewError("Public Key has an Invalid Size [" + smart.ConvertIntToStr(len(pbKey) * 8) + " bit]")
+					return smart.NewError("Public Key (" + jwtSignMethod + ") has an Invalid Size [" + smart.ConvertIntToStr(len(pbKey) * 8) + " bit]")
 				} //end if
 				publicKey = smart.StrTrimWhitespaces(smart.Base64Encode(string(pbKey)))
 				if(publicKey == "") {
-					return smart.NewError("Public Key (" + jwtSignMethod + ") is Empty")
+					return smart.NewError("Public Key B64 (" + jwtSignMethod + ") is Empty")
 				} //end if
 				//-- #
 			} //end if
@@ -866,6 +951,36 @@ func jwtVerify(tokenString string, jwtSignMethod string, clientIP string, dom st
 				return ky, nil
 			})
 			break
+		//-- ecdsa
+		case JwtAlgoEcDSA224:  fallthrough // EcDSA-P224
+		case JwtAlgoEcDSA256:  fallthrough // EcDSA-P256
+		case JwtAlgoEcDSA384:  fallthrough // EcDSA-P384
+		case JwtAlgoEcDSA521:  fallthrough // EcDSA-P521
+		case JwtAlgoEcDSAx224: fallthrough // EcDSA-P224/sha3
+		case JwtAlgoEcDSAx256: fallthrough // EcDSA-P256/sha3
+		case JwtAlgoEcDSAx384: fallthrough // EcDSA-P384/sha3
+		case JwtAlgoEcDSAx521: 			   // EcDSA-P521/sha3
+			if(publicKey == "") {
+				//-- {{{SYNC-JWT-ECDSA-KEYS}}}
+				_, pbKey, errK := jwt.GenerateEcPrivateAndPublicKeys(smart.StrToLower(jwtSignMethod), []byte(safeKey))
+				if(errK != nil) {
+					return smart.NewError("Private Key (" + jwtSignMethod + ") ERR: `" + errK.Error() + "`")
+				} //end if
+				if(len(pbKey) <= 0) { // DO NOT CHECK here for the public key length, curves has a complicate mechanism ; just check if empty
+					return smart.NewError("Public (" + jwtSignMethod + ") Key is Empty")
+				} //end if
+				publicKey = smart.StrTrimWhitespaces(smart.Base64Encode(string(pbKey)))
+				if(publicKey == "") {
+					return smart.NewError("Public Key B64 (" + jwtSignMethod + ") is Empty")
+				} //end if
+				//-- #
+			} //end if
+			tkn, errTkn = jwt.ParseWithClaims(tokenString, &vfyClms, func(token *jwt.Token) (interface{}, error) {
+				ky, errKy := jwt.GetEcPublicKeyFromBytes([]byte(smart.Base64Decode(publicKey))) // verify with B64 public key
+				return ky, errKy
+			})
+			break
+		//-- other, unsupported
 		default:
 			return smart.NewError("Unsupported JWT Algorithm: `" + jwtSignMethod + "`")
 	} //end switch
@@ -986,25 +1101,47 @@ func jwtSafeKey(jwtSignMethod string, dom string, port string, userName string, 
 	var issuer string = dom + ":" + port
 	var dKeyLen uint16 = 64 // {{{SYNC-JWT-HS-KEY-LEN}}}
 	switch(jwtSignMethod) { // {{{SYNC-SMARTGO-AUTH-JWT-ALGOS}}}
-		//-- sha2:  sha-256 and sha-512 are unsafe to use for signature, they may be vulnerable to length attacks, not supported in this scenario ...
-		// only sha-224 and sha-384 are safe from the sha2 !
-		// https://crypto.stackexchange.com/questions/89561/known-text-attack-on-hash-function-sha-256-or-sha512
-		case "HS224":   fallthrough  // sha-224
-		case "HS384":   fallthrough  // sha-384
-		//-- sha3: all safe
-		case "H3S224":  fallthrough  // sha3-224
-		case "H3S256":  fallthrough  // sha3-256
-		case "H3S384":  fallthrough  // sha3-384
-		case "H3S512":               // sha3-512 ; best symmetric security level
+		//-- sha2 (in HMAC version also the sha-256 and sha-512 are safe to use for signature, not vulnerable to length attacks)
+		case JwtAlgoHmacSha224: 	fallthrough  // sha-224
+		case JwtAlgoHmacSha256: 	fallthrough  // sha-256
+		case JwtAlgoHmacSha384: 	fallthrough  // sha-384
+		case JwtAlgoHmacSha512: 	fallthrough  // sha-512
+		//-- sha3
+		case JwtAlgoHmacSh3a224: 	fallthrough  // sha3-224
+		case JwtAlgoHmacSh3a256: 	fallthrough  // sha3-256
+		case JwtAlgoHmacSh3a384: 	fallthrough  // sha3-384
+		case JwtAlgoHmacSh3a512: 	fallthrough  // sha3-512 ; best symmetric security level
+		//-- sha3/shake
+		case JwtAlgoSHAKE128X: 		fallthrough // sha3/shake128x
+		case JwtAlgoSHAKE256X: 					// sha3/shake256x
 			break
-		case "Ed25519": fallthrough
-		case "Edx25519":
+		//-- eddsa
+		case JwtAlgoEdDSA25519: 	fallthrough // ed25519
+		case JwtAlgoEdDSAx25519: 				// edx25519
 			dKeyLen = 32
 			break
-		case "Ed448":   fallthrough
-		case "Edx448":               // best asymmetric security level
+		case JwtAlgoEdDSA448: 		fallthrough // ed448
+		case JwtAlgoEdDSAx448: 					// edx448 ; best asymmetric security level
 			dKeyLen = 57
 			break
+		//-- ecdsa # https://c2sp.org/det-keygen
+		case JwtAlgoEcDSA224: 		fallthrough	// EcDSA-P224
+		case JwtAlgoEcDSAx224: 					// EcDSA-P224
+			dKeyLen = 42 // 28 * 3/2 = 42
+			break
+		case JwtAlgoEcDSA256: 		fallthrough	// EcDSA-P256
+		case JwtAlgoEcDSAx256: 					// EcDSA-P256
+			dKeyLen = 48 // 32 * 3/2 = 48
+			break
+		case JwtAlgoEcDSA384: 		fallthrough	// EcDSA-P384
+		case JwtAlgoEcDSAx384: 					// EcDSA-P384
+			dKeyLen = 72 // 48 * 3/2 = 72
+			break
+		case JwtAlgoEcDSA521: 		fallthrough // EcDSA-P521
+		case JwtAlgoEcDSAx521: 					// EcDSA-P521
+			dKeyLen = 99 // 66 * 3/2 = 99
+			break
+		//-- other, unsupported
 		default:
 			return 0, "", smart.NewError("Unsupported Algorithm: `" + jwtSignMethod + "`")
 	} //end switch
@@ -1039,22 +1176,36 @@ func AuthTokenJwtIsEnabled() bool {
 func AuthTokenJwtAlgoValidGet(algo string) string {
 	//--
 	switch(algo) { // {{{SYNC-SMARTGO-AUTH-JWT-ALGOS}}}
-		//-- sha2:  sha-256 and sha-512 are unsafe to use for signature, they may be vulnerable to length attacks, not supported in this scenario ...
-		// only sha-224 and sha-384 are safe from the sha2 !
-		// https://crypto.stackexchange.com/questions/89561/known-text-attack-on-hash-function-sha-256-or-sha512
-		case "HS224":    fallthrough  // sha-224
-		case "HS384":    fallthrough  // sha-384
-		//-- sha3: all safe
-		case "H3S224":   fallthrough  // sha3-224
-		case "H3S256":   fallthrough  // sha3-256
-		case "H3S384":   fallthrough  // sha3-384
-		case "H3S512":   fallthrough  // sha3-512 ; best symmetric security level
-		case "Ed25519":  fallthrough
-		case "Edx25519": fallthrough
-		case "Ed448":    fallthrough
-		case "Edx448":                // best asymmetric security level
+		//-- sha2 (in HMAC version also the sha-256 and sha-512 are safe to use for signature, not vulnerable to length attacks)
+		case JwtAlgoHmacSha224: 	fallthrough // sha-224
+		case JwtAlgoHmacSha256: 	fallthrough // sha-256
+		case JwtAlgoHmacSha384: 	fallthrough // sha-384
+		case JwtAlgoHmacSha512: 	fallthrough // sha-512
+		//-- sha3
+		case JwtAlgoHmacSh3a224: 	fallthrough // sha3-224
+		case JwtAlgoHmacSh3a256: 	fallthrough // sha3-256
+		case JwtAlgoHmacSh3a384: 	fallthrough // sha3-384
+		case JwtAlgoHmacSh3a512: 	fallthrough // sha3-512 ; best symmetric security level
+		//-- sha3/shake
+		case JwtAlgoSHAKE128X: 		fallthrough // sha3/shake128x
+		case JwtAlgoSHAKE256X: 		fallthrough // sha3/shake256x
+		//-- eddsa
+		case JwtAlgoEdDSA25519: 	fallthrough // ed25519
+		case JwtAlgoEdDSAx25519: 	fallthrough // edx25519
+		case JwtAlgoEdDSA448: 		fallthrough // ed448
+		case JwtAlgoEdDSAx448: 		fallthrough // edx448 ;  best asymmetric security level
+		//-- ecdsa
+		case JwtAlgoEcDSA224: 		fallthrough // EcDSA-P224
+		case JwtAlgoEcDSA256: 		fallthrough // EcDSA-P256
+		case JwtAlgoEcDSA384: 		fallthrough // EcDSA-P384
+		case JwtAlgoEcDSA521: 		fallthrough // EcDSA-P521
+		case JwtAlgoEcDSAx224: 		fallthrough // EcDSA-P224/sha3
+		case JwtAlgoEcDSAx256: 		fallthrough // EcDSA-P256/sha3
+		case JwtAlgoEcDSAx384: 		fallthrough // EcDSA-P384/sha3
+		case JwtAlgoEcDSAx521: 				    // EcDSA-P521/sha3
 			return algo
 			break
+		//-- other, unsupported
 		default:
 			// N/A
 	} //end switch

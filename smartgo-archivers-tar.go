@@ -1,7 +1,7 @@
 
 // GO Lang :: SmartGo :: Smart.Go.Framework
 // (c) 2021-present, unix-world.org
-// r.20260915.2358 :: STABLE
+// r.20261207.2358 :: STABLE
 // [ ARCHIVERS / TAR ]
 
 // REQUIRE: go 1.24 or later
@@ -24,7 +24,7 @@ import (
 
 func TarStreamCompressDir(srcDir string, allowAbsolutePath bool, wrStreams ...io.WriteCloser) error {
 	//--
-	// based on: https://medium.com/@skdomino/taring-untaring-files-in-go-6b07cf56bc07 # license MIT
+	// based on: https://medium.com/@skdomino/taring-untaring-files-in-go-6b07cf56bc07 # License: MIT
 	// Tar takes a source and variable writers and walks 'source' writing each file found to the tar writer
 	//--
 	// the purpose for accepting multiple writers is to allow for multiple outputs (for example a file and a hash)
@@ -138,7 +138,7 @@ func TarStreamCompressDir(srcDir string, allowAbsolutePath bool, wrStreams ...io
 
 func TarStreamUncompressDir(dstDir string, allowAbsolutePath bool, rdStream io.ReadCloser, preserveFileChmod bool) error {
 	//--
-	// based on: https://medium.com/@skdomino/taring-untaring-files-in-go-6b07cf56bc07 # license MIT
+	// based on: https://medium.com/@skdomino/taring-untaring-files-in-go-6b07cf56bc07 # License: MIT
 	// Untar takes a destination path and a reader; a tar reader loops over the tarfile
 	// creating the file structure at 'dst' along the way, and writing any files
 	//--

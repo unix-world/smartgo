@@ -4,7 +4,7 @@
 
 //--------
 // contains fixes by unixman
-// r.20260216.2358
+// r.20260920.2358
 //--------
 // includes modifications by unixman in:
 //	* hashes.go # see the comments in the file

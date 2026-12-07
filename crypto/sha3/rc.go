@@ -1,6 +1,8 @@
 
 package sha3
 
+// r.20260920
+
 // RC stores the round constants for use in the ι step.
 var RC = [24]uint64{
 	0x0000000000000001,

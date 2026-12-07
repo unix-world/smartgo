@@ -4,6 +4,7 @@
 
 package sha3
 
+// r.20260920
 
 // KeccakF1600 applies the Keccak permutation to a 1600b-wide
 // state represented as a slice of 25 uint64s.

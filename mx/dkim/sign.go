@@ -19,9 +19,10 @@ import (
 	"crypto"
 	"crypto/rand"
 	"crypto/rsa"
-	"crypto/ed25519"
-	"crypto/ecdsa"
 	"crypto/elliptic"
+	"crypto/ecdsa"
+
+	ed25519 "github.com/unix-world/smartgo/crypto/eddsa/ed25519"
 )
 
 var randReader io.Reader = rand.Reader

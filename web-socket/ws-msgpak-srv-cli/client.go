@@ -1,7 +1,7 @@
 
 // GO Lang :: SmartGo / WebSocket Message Pack - Client :: Smart.Go.Framework
 // (c) 2020-present unix-world.org
-// r.20260829.2358 :: STABLE
+// r.20261012.2358 :: STABLE
 
 // Req: go 1.16 or later (embed.FS is N/A on Go 1.15 or lower)
 package websocketsrvclimsgpak
@@ -285,7 +285,7 @@ func MsgPakClientRun(clientID string, serverPool []string, tlsMode string, certi
 		//--
 		socketPrefix := "ws://"
 		socketSuffix := "/msgpak"
-		tlsCfgCli := smarthttputils.TlsConfigClient(false, "")
+		tlsCfgCli := smarthttputils.TlsConfigClient(false, nil) // ok
 		var theWebSocket websocket.Dialer
 		if(tlsMode == "tls:server") {
 			socketPrefix = "wss://"
@@ -299,7 +299,10 @@ func MsgPakClientRun(clientID string, serverPool []string, tlsMode string, certi
 			} //end if
 			log.Println("Initializing Client:", socketPrefix + addr + socketSuffix, "@", "HTTPS/WsMux/TLS:WithServerCertificate")
 			log.Println("[NOTICE] Server Certificates Path:", certifPath)
-			tlsCfgCli = smarthttputils.TlsConfigClient(false, smart.StrTrimWhitespaces(string(crt)) + "\n" + smart.StrTrimWhitespaces(string(key)))
+			cliCerts := smarthttputils.ClientTlsCerts {
+				ServerPem: smart.StrTrimWhitespaces(string(crt)) + "\n" + smart.StrTrimWhitespaces(string(key)),
+			}
+			tlsCfgCli = smarthttputils.TlsConfigClient(false, &cliCerts) // ok
 			theWebSocket = websocket.Dialer{
 				HandshakeTimeout: time.Duration(HANDSHAKE_TIMEOUT_SECONDS) * time.Second,
 				TLSClientConfig: &tlsCfgCli,
@@ -307,7 +310,7 @@ func MsgPakClientRun(clientID string, serverPool []string, tlsMode string, certi
 		} else if(tlsMode == "tls:noverify") {
 			socketPrefix = "wss://"
 			log.Println("Initializing Client:", socketPrefix + addr + socketSuffix, "@", "HTTPS/WsMux/TLS:InsecureSkipVerify")
-			tlsCfgCli = smarthttputils.TlsConfigClient(true, "")
+			tlsCfgCli = smarthttputils.TlsConfigClient(true, nil) // ok
 			theWebSocket = websocket.Dialer{
 				HandshakeTimeout: time.Duration(HANDSHAKE_TIMEOUT_SECONDS) * time.Second,
 				TLSClientConfig: &tlsCfgCli,
@@ -315,7 +318,7 @@ func MsgPakClientRun(clientID string, serverPool []string, tlsMode string, certi
 		} else if(tlsMode == "tls") {
 			socketPrefix = "wss://"
 			log.Println("Initializing Client:", socketPrefix + addr + socketSuffix, "@", "HTTPS/WsMux/TLS")
-			tlsCfgCli = smarthttputils.TlsConfigClient(false, "")
+			tlsCfgCli = smarthttputils.TlsConfigClient(false, nil) // ok
 			theWebSocket = websocket.Dialer{
 				HandshakeTimeout: time.Duration(HANDSHAKE_TIMEOUT_SECONDS) * time.Second,
 				TLSClientConfig: &tlsCfgCli,

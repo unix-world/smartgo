@@ -1,7 +1,7 @@
 
 // GO Lang :: SmartGo :: Smart.Go.Framework
 // (c) 2020-present unix-world.org
-// r.20260915.2358 :: STABLE
+// r.20261207.2358 :: STABLE
 // [ MARKUP ]
 
 // REQUIRE: go 1.24 or later
@@ -39,7 +39,7 @@ const (
 //-----
 
 
-func MarkdownSmartToHTMLRender(mkdwDoc string, urlRelativePrefix string, useUnveil bool, unveilDefaultImage string) (string, error) {
+func MarkdownSmartToHTMLRender(mkdwDoc string, urlRelativePrefix string, lazyLoadImages bool) (string, error) {
 	//--
 	defer PanicHandler() // just in case
 	//--
@@ -50,15 +50,7 @@ func MarkdownSmartToHTMLRender(mkdwDoc string, urlRelativePrefix string, useUnve
 		return "<!-- Markdown:oversized -->", nil
 	} //end if
 	//--
-	md, err := NewSMarkdown(true, true, true, useUnveil, unveilDefaultImage, urlRelativePrefix) // ex: unveilDefaultImage: "lib/framework/img/loading-bars.svg"
-	if(err != nil) {
-		log.Println("[WARNING] Markdown Init Failed:", err)
-		return "<!-- Markdown:init.failed.err -->", err
-	} //end if
-	if(md == nil) {
-		log.Println("[WARNING] Markdown Init Failed")
-		return "<!-- Markdown:init.failed.null -->", NewError("Markdown Init Failed: Null")
-	} //end if
+	md := NewSMarkdown(true, true, true, lazyLoadImages, urlRelativePrefix)
 	//-- render
 	htmlCode := md.Parse(mkdwDoc)
 	//return htmlCode, nil
@@ -86,7 +78,7 @@ func MarkdownSmartToHTMLRender(mkdwDoc string, urlRelativePrefix string, useUnve
 } //END FUNCTION
 
 
-func SafePathMarkdownSmartFileToHTMLRender(mdFilePath string, allowAbsolutePath bool, urlRelativePrefix string, useUnveil bool, unveilDefaultImage string) (string, error) {
+func SafePathMarkdownSmartFileToHTMLRender(mdFilePath string, allowAbsolutePath bool, urlRelativePrefix string, lazyLoadImages bool) (string, error) {
 	//--
 	defer PanicHandler()
 	//--
@@ -120,7 +112,7 @@ func SafePathMarkdownSmartFileToHTMLRender(mdFilePath string, allowAbsolutePath 
 		return "<!-- # Markdown.Err:6 -->", NewError("Markdown File # Content is Empty `" + mdFilePath + "`")
 	} //end if
 	//--
-	html, err := MarkdownSmartToHTMLRender(mdData, urlRelativePrefix, useUnveil, unveilDefaultImage)
+	html, err := MarkdownSmartToHTMLRender(mdData, urlRelativePrefix, lazyLoadImages)
 	if(err != nil) {
 		return "<!-- # Markdown.Err:7 -->", NewError("Markdown File # Parse ERR: " + err.Error() + " # `" + mdFilePath + "`")
 	} //end if

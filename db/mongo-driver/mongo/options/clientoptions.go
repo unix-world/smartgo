@@ -23,7 +23,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/unix-world/smartgo/crypto/pkcs8"
+//	"github.com/unix-world/smartgoext/crypto/pkcs8"
 
 	"github.com/unix-world/smartgo/db/mongo-driver/bson/bsoncodec"
 	"github.com/unix-world/smartgo/db/mongo-driver/event"
@@ -68,7 +68,7 @@ type ContextDialer interface {
 
 // Credential can be used to provide authentication options when configuring a Client.
 //
-// AuthMechanism: the mechanism to use for authentication. Supported values include "MONGODB-CR", "PLAIN", "GSSAPI", 
+// AuthMechanism: the mechanism to use for authentication. Supported values include "MONGODB-CR", "PLAIN", "GSSAPI",
 // "MONGODB-X509", and "MONGODB-AWS". This can also be set through the "authMechanism"
 // URI option. (e.g. "authMechanism=PLAIN"). For more information, see
 // https://www.mongodb.com/docs/manual/core/authentication-mechanisms/.
@@ -1307,6 +1307,8 @@ func addClientCertFromBytes(cfg *tls.Config, data []byte, keyPasswd string) (str
 						return "", err
 					}
 				} else if strings.Contains(currentBlock.Type, "ENCRYPTED") {
+					//-- unixman
+					/*
 					// The pkcs8 package only handles the PKCS #5 v2.0 scheme.
 					decrypted, err := pkcs8.ParsePKCS8PrivateKey(currentBlock.Bytes, []byte(keyPasswd))
 					if err != nil {
@@ -1316,6 +1318,9 @@ func addClientCertFromBytes(cfg *tls.Config, data []byte, keyPasswd string) (str
 					if err != nil {
 						return "", err
 					}
+					*/
+					return "", errors.New("ENCRYPTED Private Keys are disabled (uxm) ...")
+					//-- #
 				}
 				var encoded bytes.Buffer
 				err = pem.Encode(&encoded, &pem.Block{Type: currentBlock.Type, Bytes: keyBytes})

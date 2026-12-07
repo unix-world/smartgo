@@ -1,6 +1,7 @@
 
 package internal
 
+// modified by unixman, r.20260918.2358
 
 type Index [3]uint32
 
@@ -274,6 +275,7 @@ type ParamSetFuncs interface {
 
 
 type ParamSet struct {
+	Name  string // by unixman
 	Funcs ParamSetFuncs
 	N     uint8
 	H     uint8

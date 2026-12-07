@@ -1,0 +1,6 @@
+filippo.io/keygen @head.20260921
+
+go 1.24
+
+adapted by unixman, r.20260921
+

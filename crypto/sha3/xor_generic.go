@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
-// unixman, r.20260216.2358
+// unixman, r.20260920.2358
 // removed conditional compiler flags
 
 package sha3

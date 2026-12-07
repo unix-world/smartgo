@@ -5,7 +5,7 @@ import (
 	"crypto/rand"
 	"encoding/asn1"
 
-	"github.com/unix-world/smartgo/crypto/eddsa/internal/sign"
+	"github.com/unix-world/smartgo/crypto/sign"
 )
 
 
@@ -13,21 +13,23 @@ var sch sign.Scheme = &scheme{}
 
 
 // Scheme returns a signature interface.
-func Scheme() sign.Scheme { return sch }
+func Scheme() sign.Scheme {
+	return sch
+}
 
 
 type scheme struct{}
 
 
-func (*scheme) Name() string          { return "Edx25519" }
+func (*scheme) Name() string          { return "Edx25519" } // "Ed25519" ; unixman
 func (*scheme) PublicKeySize() int    { return PublicKeySize }
 func (*scheme) PrivateKeySize() int   { return PrivateKeySize }
 func (*scheme) SignatureSize() int    { return SignatureSize }
 func (*scheme) SeedSize() int         { return SeedSize }
-func (*scheme) TLSIdentifier() uint   { return 0x080787 }
+func (*scheme) TLSIdentifier() uint   { return 0x0817 } // 0x0807 ; unixman
 func (*scheme) SupportsContext() bool { return false }
 func (*scheme) Oid() asn1.ObjectIdentifier {
-	return asn1.ObjectIdentifier{8, 3, 808, 882}
+	return asn1.ObjectIdentifier{1, 3, 101, 122} // {1, 3, 101, 112} ; unixman
 }
 
 
@@ -71,7 +73,8 @@ func (*scheme) DeriveKey(seed []byte) (sign.PublicKey, sign.PrivateKey) {
 
 
 func (*scheme) UnmarshalBinaryPublicKey(buf []byte) (sign.PublicKey, error) {
-	if len(buf) < PublicKeySize {
+	// NOTE Old version of CIRCL accepted trailing data.
+	if len(buf) != PublicKeySize {
 		return nil, sign.ErrPubKeySize
 	}
 	pub := make(PublicKey, PublicKeySize)
@@ -81,7 +84,8 @@ func (*scheme) UnmarshalBinaryPublicKey(buf []byte) (sign.PublicKey, error) {
 
 
 func (*scheme) UnmarshalBinaryPrivateKey(buf []byte) (sign.PrivateKey, error) {
-	if len(buf) < PrivateKeySize {
+	// NOTE Old version of CIRCL accepted trailing data.
+	if len(buf) != PrivateKeySize {
 		return nil, sign.ErrPrivKeySize
 	}
 	priv := make(PrivateKey, PrivateKeySize)

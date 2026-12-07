@@ -4,6 +4,8 @@
 
 package sha3
 
+// r.20260920
+
 // This file defines the ShakeHash interface, and provides
 // functions for creating SHAKE and cSHAKE instances, as well as utility
 // functions for hashing bytes to arbitrary-length output.

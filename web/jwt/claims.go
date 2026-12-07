@@ -1,7 +1,8 @@
+
 package jwt
 
 // modified by unixman: expired since error message to avoid display sub-seconds
-// r.20250115.2358
+// r.20260922.2358
 
 import (
 	"fmt"
@@ -52,6 +53,8 @@ type RegisteredClaims struct {
 // As well, if any of the above claims are not in the token, it will still
 // be considered a valid claim.
 func (c RegisteredClaims) Valid() error {
+	defer panicHandler() // by unixman
+
 	vErr := new(ValidationError)
 	now := TimeFunc()
 
@@ -84,12 +87,16 @@ func (c RegisteredClaims) Valid() error {
 // VerifyAudience compares the aud claim against cmp.
 // If required is false, this method will return true if the value matches or is unset
 func (c *RegisteredClaims) VerifyAudience(cmp string, req bool) bool {
+	defer panicHandler() // by unixman
+
 	return verifyAud(c.Audience, cmp, req)
 }
 
 // VerifyExpiresAt compares the exp claim against cmp (cmp < exp).
 // If req is false, it will return true, if exp is unset.
 func (c *RegisteredClaims) VerifyExpiresAt(cmp time.Time, req bool) bool {
+	defer panicHandler() // by unixman
+
 	if c.ExpiresAt == nil {
 		return verifyExp(nil, cmp, req)
 	}
@@ -100,6 +107,8 @@ func (c *RegisteredClaims) VerifyExpiresAt(cmp time.Time, req bool) bool {
 // VerifyIssuedAt compares the iat claim against cmp (cmp >= iat).
 // If req is false, it will return true, if iat is unset.
 func (c *RegisteredClaims) VerifyIssuedAt(cmp time.Time, req bool) bool {
+	defer panicHandler() // by unixman
+
 	if c.IssuedAt == nil {
 		return verifyIat(nil, cmp, req)
 	}
@@ -110,6 +119,8 @@ func (c *RegisteredClaims) VerifyIssuedAt(cmp time.Time, req bool) bool {
 // VerifyNotBefore compares the nbf claim against cmp (cmp >= nbf).
 // If req is false, it will return true, if nbf is unset.
 func (c *RegisteredClaims) VerifyNotBefore(cmp time.Time, req bool) bool {
+	defer panicHandler() // by unixman
+
 	if c.NotBefore == nil {
 		return verifyNbf(nil, cmp, req)
 	}
@@ -120,6 +131,8 @@ func (c *RegisteredClaims) VerifyNotBefore(cmp time.Time, req bool) bool {
 // VerifyIssuer compares the iss claim against cmp.
 // If required is false, this method will return true if the value matches or is unset
 func (c *RegisteredClaims) VerifyIssuer(cmp string, req bool) bool {
+	defer panicHandler() // by unixman
+
 	return verifyIss(c.Issuer, cmp, req)
 }
 
@@ -146,6 +159,8 @@ type StandardClaims struct {
 // As well, if any of the above claims are not in the token, it will still
 // be considered a valid claim.
 func (c StandardClaims) Valid() error {
+	defer panicHandler() // by unixman
+
 	vErr := new(ValidationError)
 	now := TimeFunc().Unix()
 
@@ -178,12 +193,16 @@ func (c StandardClaims) Valid() error {
 // VerifyAudience compares the aud claim against cmp.
 // If required is false, this method will return true if the value matches or is unset
 func (c *StandardClaims) VerifyAudience(cmp string, req bool) bool {
+	defer panicHandler() // by unixman
+
 	return verifyAud([]string{c.Audience}, cmp, req)
 }
 
 // VerifyExpiresAt compares the exp claim against cmp (cmp < exp).
 // If req is false, it will return true, if exp is unset.
 func (c *StandardClaims) VerifyExpiresAt(cmp int64, req bool) bool {
+	defer panicHandler() // by unixman
+
 	if c.ExpiresAt == 0 {
 		return verifyExp(nil, time.Unix(cmp, 0), req)
 	}
@@ -195,6 +214,8 @@ func (c *StandardClaims) VerifyExpiresAt(cmp int64, req bool) bool {
 // VerifyIssuedAt compares the iat claim against cmp (cmp >= iat).
 // If req is false, it will return true, if iat is unset.
 func (c *StandardClaims) VerifyIssuedAt(cmp int64, req bool) bool {
+	defer panicHandler() // by unixman
+
 	if c.IssuedAt == 0 {
 		return verifyIat(nil, time.Unix(cmp, 0), req)
 	}
@@ -206,6 +227,8 @@ func (c *StandardClaims) VerifyIssuedAt(cmp int64, req bool) bool {
 // VerifyNotBefore compares the nbf claim against cmp (cmp >= nbf).
 // If req is false, it will return true, if nbf is unset.
 func (c *StandardClaims) VerifyNotBefore(cmp int64, req bool) bool {
+	defer panicHandler() // by unixman
+
 	if c.NotBefore == 0 {
 		return verifyNbf(nil, time.Unix(cmp, 0), req)
 	}
@@ -217,12 +240,16 @@ func (c *StandardClaims) VerifyNotBefore(cmp int64, req bool) bool {
 // VerifyIssuer compares the iss claim against cmp.
 // If required is false, this method will return true if the value matches or is unset
 func (c *StandardClaims) VerifyIssuer(cmp string, req bool) bool {
+	defer panicHandler() // by unixman
+
 	return verifyIss(c.Issuer, cmp, req)
 }
 
 // ----- helpers
 
 func verifyAud(aud []string, cmp string, required bool) bool {
+	defer panicHandler() // by unixman
+
 	if len(aud) == 0 {
 		return !required
 	}
@@ -246,6 +273,8 @@ func verifyAud(aud []string, cmp string, required bool) bool {
 }
 
 func verifyExp(exp *time.Time, now time.Time, required bool) bool {
+	defer panicHandler() // by unixman
+
 	if exp == nil {
 		return !required
 	}
@@ -253,6 +282,8 @@ func verifyExp(exp *time.Time, now time.Time, required bool) bool {
 }
 
 func verifyIat(iat *time.Time, now time.Time, required bool) bool {
+	defer panicHandler() // by unixman
+
 	if iat == nil {
 		return !required
 	}
@@ -260,6 +291,8 @@ func verifyIat(iat *time.Time, now time.Time, required bool) bool {
 }
 
 func verifyNbf(nbf *time.Time, now time.Time, required bool) bool {
+	defer panicHandler() // by unixman
+
 	if nbf == nil {
 		return !required
 	}
@@ -267,8 +300,12 @@ func verifyNbf(nbf *time.Time, now time.Time, required bool) bool {
 }
 
 func verifyIss(iss string, cmp string, required bool) bool {
+	defer panicHandler() // by unixman
+
 	if iss == "" {
 		return !required
 	}
 	return subtle.ConstantTimeCompare([]byte(iss), []byte(cmp)) != 0
 }
+
+// #end

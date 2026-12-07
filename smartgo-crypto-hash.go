@@ -1,13 +1,15 @@
 
 // GO Lang :: SmartGo :: Smart.Go.Framework
 // (c) 2020-present unix-world.org
-// r.20260915.2358 :: STABLE
+// r.20261207.2358 :: STABLE
 // [ CRYPTO / HASH ]
 
 // REQUIRE: go 1.24 or later
 package smartgo
 
 import (
+	"log"
+
 	"io"
 
 	"encoding/hex"
@@ -27,6 +29,190 @@ import (
 
 	"github.com/unix-world/smartgo/crypto/poly1305"
 )
+
+const (
+	SHAKE256_HASH_MIN_LEN uint16 =    8 // make non-sense having a hash under 8 bytes in practice ...
+	SHAKE128_HASH_MIN_LEN uint16 =    8 // make non-sense having a hash under 8 bytes in practice ...
+
+	SHAKE256_HASH_MAX_LEN uint16 = 1088 // capacity is: 1088 + 512 = 1600 ; limiting the length SHAKE256 to 1088 bits is standard practice in computer science and cryptography when you want to maximize performance and avoid running extra permutation cycles ; the internal Block Rate limit before permute is 1088 ; after this limit runs slower
+	SHAKE128_HASH_MAX_LEN uint16 = 1344 // capacity is: 1344 + 256 = 1600 ; limiting the length SHAKE128 to 1344 bits is standard practice in computer science and cryptography when you want to maximize performance and avoid running extra permutation cycles ; the internal Block Rate limit before permute is 1344 ; after this limit runs slower
+
+	SHAKE256_HASH_DEF_LEN uint16 =   64 // this is the default length of SHAKE256
+	SHAKE128_HASH_DEF_LEN uint16 =   32 // this is the default length of SHAKE128
+)
+
+//-----
+
+
+func Shake256(str string, size uint16) string {
+	//--
+	if(size < SHAKE256_HASH_MIN_LEN) { // min practical reasonable limit is 8
+		size = SHAKE256_HASH_DEF_LEN // the standard length for Shake256 is 64
+	} else if(size > SHAKE256_HASH_MAX_LEN) {
+		log.Println("[WARN]", CurrentFunctionName(), "Size is out of range:", size, "; using maxSize:", SHAKE256_HASH_MAX_LEN)
+		size = SHAKE256_HASH_MAX_LEN
+	} //end if else
+	//--
+	hash := sha3.NewShake256()
+	//--
+	hash.Write([]byte(str))
+	//--
+	sum := make([]byte, size)
+	hash.Read(sum)
+	//--
+	return StrToLower(hex.EncodeToString(sum))
+	//--
+} //END FUNCTION
+
+
+func ShakeByt256(src []byte, size uint16) []byte {
+	//--
+	if(size < SHAKE256_HASH_MIN_LEN) { // min practical reasonable limit is 8
+		size = SHAKE256_HASH_DEF_LEN // the standard length for Shake256 is 64
+	} else if(size > SHAKE256_HASH_MAX_LEN) {
+		log.Println("[WARN]", CurrentFunctionName(), "Size is out of range:", size, "; using maxSize:", SHAKE256_HASH_MAX_LEN)
+		size = SHAKE256_HASH_MAX_LEN
+	} //end if else
+	//--
+	hash := sha3.NewShake256()
+	//--
+	hash.Write(src)
+	//--
+	sum := make([]byte, size)
+	hash.Read(sum)
+	//--
+	return BytToLower(Bin2BytHex(sum))
+	//--
+} //END FUNCTION
+
+
+func Shake256B64(str string, size uint16) string {
+	//--
+	if(size < SHAKE256_HASH_MIN_LEN) { // min practical reasonable limit is 8
+		size = SHAKE256_HASH_DEF_LEN // the standard length for Shake256 is 64
+	} else if(size > SHAKE256_HASH_MAX_LEN) {
+		log.Println("[WARN]", CurrentFunctionName(), "Size is out of range:", size, "; using maxSize:", SHAKE256_HASH_MAX_LEN)
+		size = SHAKE256_HASH_MAX_LEN
+	} //end if else
+	//--
+	hash := sha3.NewShake256()
+	//--
+	hash.Write([]byte(str))
+	//--
+	sum := make([]byte, size)
+	hash.Read(sum)
+	//--
+	return base64.StdEncoding.EncodeToString(sum)
+	//--
+} //END FUNCTION
+
+
+func ShakeByt256B64(src []byte, size uint16) []byte {
+	//--
+	if(size < SHAKE256_HASH_MIN_LEN) { // min practical reasonable limit is 8
+		size = SHAKE256_HASH_DEF_LEN // the standard length for Shake256 is 64
+	} else if(size > SHAKE256_HASH_MAX_LEN) {
+		log.Println("[WARN]", CurrentFunctionName(), "Size is out of range:", size, "; using maxSize:", SHAKE256_HASH_MAX_LEN)
+		size = SHAKE256_HASH_MAX_LEN
+	} //end if else
+	//--
+	hash := sha3.NewShake256()
+	//--
+	hash.Write(src)
+	//--
+	sum := make([]byte, size)
+	hash.Read(sum)
+	//--
+	return Base64BytEncode(sum)
+	//--
+} //END FUNCTION
+
+
+//-----
+
+
+func Shake128(str string, size uint16) string {
+	//--
+	if(size < SHAKE128_HASH_MIN_LEN) { // min practical reasonable limit is 8
+		size = SHAKE128_HASH_DEF_LEN // the standard length for Shake128 is 32
+	} else if(size > SHAKE128_HASH_MAX_LEN) {
+		log.Println("[WARN]", CurrentFunctionName(), "Size is out of range:", size, "; using maxSize:", SHAKE128_HASH_MAX_LEN)
+		size = SHAKE128_HASH_MAX_LEN
+	} //end if else
+	//--
+	hash := sha3.NewShake128()
+	//--
+	hash.Write([]byte(str))
+	//--
+	sum := make([]byte, size)
+	hash.Read(sum)
+	//--
+	return StrToLower(hex.EncodeToString(sum))
+	//--
+} //END FUNCTION
+
+
+func ShakeByt128(src []byte, size uint16) []byte {
+	//--
+	if(size < SHAKE128_HASH_MIN_LEN) { // min practical reasonable limit is 8
+		size = SHAKE128_HASH_DEF_LEN // the standard length for Shake128 is 32
+	} else if(size > SHAKE128_HASH_MAX_LEN) {
+		log.Println("[WARN]", CurrentFunctionName(), "Size is out of range:", size, "; using maxSize:", SHAKE128_HASH_MAX_LEN)
+		size = SHAKE128_HASH_MAX_LEN
+	} //end if else
+	//--
+	hash := sha3.NewShake128()
+	//--
+	hash.Write(src)
+	//--
+	sum := make([]byte, size)
+	hash.Read(sum)
+	//--
+	return BytToLower(Bin2BytHex(sum))
+	//--
+} //END FUNCTION
+
+
+func Shake128B64(str string, size uint16) string {
+	//--
+	if(size < SHAKE128_HASH_MIN_LEN) { // min practical reasonable limit is 8
+		size = SHAKE128_HASH_DEF_LEN // the standard length for Shake128 is 32
+	} else if(size > SHAKE128_HASH_MAX_LEN) {
+		log.Println("[WARN]", CurrentFunctionName(), "Size is out of range:", size, "; using maxSize:", SHAKE128_HASH_MAX_LEN)
+		size = SHAKE128_HASH_MAX_LEN
+	} //end if else
+	//--
+	hash := sha3.NewShake128()
+	//--
+	hash.Write([]byte(str))
+	//--
+	sum := make([]byte, size)
+	hash.Read(sum)
+	//--
+	return base64.StdEncoding.EncodeToString(sum)
+	//--
+} //END FUNCTION
+
+
+func ShakeByt128B64(src []byte, size uint16) []byte {
+	//--
+	if(size < SHAKE128_HASH_MIN_LEN) { // min practical reasonable limit is 8
+		size = SHAKE128_HASH_DEF_LEN // the standard length for Shake128 is 32
+	} else if(size > SHAKE128_HASH_MAX_LEN) {
+		log.Println("[WARN]", CurrentFunctionName(), "Size is out of range:", size, "; using maxSize:", SHAKE128_HASH_MAX_LEN)
+		size = SHAKE128_HASH_MAX_LEN
+	} //end if else
+	//--
+	hash := sha3.NewShake128()
+	//--
+	hash.Write(src)
+	//--
+	sum := make([]byte, size)
+	hash.Read(sum)
+	//--
+	return Base64BytEncode(sum)
+	//--
+} //END FUNCTION
 
 
 //-----

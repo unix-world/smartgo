@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
-//go:build !i386 || purego || !gc
+// unixman: removed conditional compiler flags
 
 package blake2b
 

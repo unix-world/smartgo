@@ -1,7 +1,7 @@
 
 // GO Lang :: SmartGo / Web Server / Client-Ident :: Smart.Go.Framework
 // (c) 2020-present unix-world.org
-// r.20260829.2358 :: STABLE
+// r.20261015.2358 :: STABLE
 
 // Req: go 1.16 or later (embed.FS is N/A on Go 1.15 or lower)
 package websrv
@@ -43,6 +43,29 @@ func Get2FATotp(secret string) (string, *otp.TOTP, error) {
 	} //end if
 	//--
 	return secret, totp, nil
+	//--
+} //END FUNCTION
+
+
+func GetUserAgentBrowserClassOs(r *http.Request) (string, string, string, bool) { // bw, cls, os, mb
+	//--
+	signature := GetHttpUserAgentFromRequest(r)
+	//--
+	return smart.GetUserAgentBrowserClassOs(signature)
+	//--
+} //END FUNCTION
+
+
+func GetHttpUserAgentFromRequest(r *http.Request) string {
+	//--
+	return smart.GetHttpUserAgentFromRequest(r)
+	//--
+} //END FUNCTION
+
+
+func GetClientIdentSignature(r *http.Request) string {
+	//--
+	return smarthttputils.GetClientIdentSignature(r)
 	//--
 } //END FUNCTION
 

@@ -1,6 +1,8 @@
 
 package internal
 
+// modified by unixman, r.20260918.2358
+
 import (
 	"errors"
 )
@@ -71,7 +73,11 @@ func BytesToXmssSignature(params ParamSet, buf []byte) (XmssSignature, error) {
 	// Start with the SIG_wots+
 	start := uint32(0)
 	wotsSig := make([][]byte, wotsSigLen)
-	for i := range wotsSigLen {
+	//-- unixman, make portable (gopher)
+//	for i := range wotsSigLen {
+	var i uint32 = 0
+	for i=0; i<wotsSigLen; i++ {
+	//-- #
 		end := start + n
 		chunk := buf[start:end]
 		wotsSig[i] = make([]byte, n)
@@ -79,7 +85,11 @@ func BytesToXmssSignature(params ParamSet, buf []byte) (XmssSignature, error) {
 		start += n
 	}
 	auth := make([][]byte, authPieceCount)
-	for i := range authPieceCount {
+	//-- unixman, make portable (gopher)
+//	for i := range authPieceCount {
+	i = 0
+	for i=0; i<authPieceCount; i++ {
+	//-- #
 		end := start + n
 		chunk := buf[start:end]
 		auth[i] = make([]byte, n)
@@ -114,7 +124,11 @@ func XmssNode(params ParamSet, skseed []byte, i, z uint32, pkseed []byte, adrs A
 func XmssSign(params ParamSet, M, skseed []byte, idx uint32, pkseed []byte, adrs Address) XmssSignature {
 	Hp := uint32(params.Hp)
 	Auth := make([][]byte, Hp)
-	for j := range Hp {
+	//-- unixman, make portable (gopher)
+//	for j := range Hp {
+	var j uint32 = 0
+	for j=0; j<Hp; j++ {
+	//-- #
 		k := (idx >> j) ^ 1
 		Auth[j] = XmssNode(params, skseed, k, j, pkseed, adrs)
 	}
@@ -141,7 +155,11 @@ func XmssPkFromSig(params ParamSet, idx uint32, signature XmssSignature, M, pkse
 
 	adrs.SetTypeAndClear(TREE)
 	adrs.SetTreeIndex(idx)
-	for k := range Hp {
+	//-- unixman, make portable (gopher)
+//	for k := range Hp {
+	var k uint32 = 0
+	for k=0; k<Hp; k++ {
+	//-- #
 		adrs.SetTreeHeight(k + 1)
 		e := idx >> k
 		adrs.SetTreeIndex(adrs.GetTreeIndex() >> 1)
@@ -156,7 +174,10 @@ func XmssPkFromSig(params ParamSet, idx uint32, signature XmssSignature, M, pkse
 		mask := byte(-(e & 1))
 		authk := auth[k]
 		tmp := make([]byte, outlen*2)
-		for i := range outlen {
+		//-- unixman, make portable (gopher)
+	//	for i := range outlen {
+		for i:=0; i<outlen; i++ {
+		//-- #
 			d := authk[i] ^ node[i]
 			tmp[i] = node[i] ^ (d & mask)
 			tmp[i+outlen] = authk[i] ^ (d & mask)

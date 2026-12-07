@@ -9,6 +9,13 @@ import (
 	"hash"
 )
 
+//-- unixman
+const (
+	VERSION string = "20260920.2358"
+)
+//-- #
+
+
 func init() {
 	newHash256 := func() hash.Hash {
 		h, _ := New256(nil)
@@ -28,3 +35,6 @@ func init() {
 	crypto.RegisterHash(crypto.BLAKE2b_384, newHash384)
 	crypto.RegisterHash(crypto.BLAKE2b_512, newHash512)
 }
+
+
+// #end

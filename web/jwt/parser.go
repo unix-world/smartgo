@@ -1,4 +1,7 @@
+
 package jwt
+
+// modified by unixman # r.20260922
 
 import (
 	"fmt"
@@ -33,6 +36,8 @@ func NewParser(options ...ParserOption) *Parser {
 // Parse parses, validates, verifies the signature and returns the parsed token. keyFunc will
 // receive the parsed token and should return the key for validating.
 func (p *Parser) Parse(tokenString string, keyFunc Keyfunc) (*Token, error) {
+	defer panicHandler() // by unixman
+
 	return p.ParseWithClaims(tokenString, MapClaims{}, keyFunc)
 }
 
@@ -46,6 +51,8 @@ func (p *Parser) Parse(tokenString string, keyFunc Keyfunc) (*Token, error) {
 // b) if you are using a pointer, allocate the proper memory for it before passing in the overall
 // claims, otherwise you might run into a panic.
 func (p *Parser) ParseWithClaims(tokenString string, claims Claims, keyFunc Keyfunc) (*Token, error) {
+	defer panicHandler() // by unixman
+
 	token, parts, err := p.ParseUnverified(tokenString, claims)
 	if err != nil {
 		return token, err
@@ -116,8 +123,11 @@ func (p *Parser) ParseWithClaims(tokenString string, claims Claims, keyFunc Keyf
 // It's only ever useful in cases where you know the signature is valid (because it has
 // been checked previously in the stack) and you want to extract values from it.
 func (p *Parser) ParseUnverified(tokenString string, claims Claims) (token *Token, parts []string, err error) {
-	parts = strings.Split(tokenString, ".")
-	if len(parts) != 3 {
+	defer panicHandler() // by unixman
+
+//	parts = strings.Split(tokenString, ".")
+	parts = strings.SplitN(tokenString, ".", 4) // fix by unixman ;  explode string by 4 as (3+1) and only if have 3 parts and no less or more is valid ; the reason exploding by 4 is to avoid memory overload if will have one thousand dots :-)
+	if len(parts) != 3 { // unixman: testing if have exactly 3 parts (because is exploding with a limit of 4) validates better than the changes from v4.5.2, no need to use the splitToken() method introduced in v4.5.2 ; if there are more or less than 3 parts (split by dot) this test will fail !
 		return nil, parts, NewValidationError("token contains an invalid number of segments", ValidationErrorMalformed)
 	}
 
@@ -168,3 +178,5 @@ func (p *Parser) ParseUnverified(tokenString string, claims Claims) (token *Toke
 
 	return token, parts, nil
 }
+
+// #end

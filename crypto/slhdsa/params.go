@@ -291,8 +291,9 @@ func (x ParamSetSha2Cat5) F(pkseed []byte, adrs internal.Address, M1 []byte, out
 
 
 // Parameter set instantations
-func SlhDsaShake_128s() internal.ParamSet {
+func SlhDsaShake_128s() internal.ParamSet { // NIST Level 1
 	return internal.ParamSet{
+		Name: "SLH-DSA-SHAKE-128-S", // unixman
 		Funcs: ParamSetShake{},
 		N:     16,
 		H:     63,
@@ -305,8 +306,9 @@ func SlhDsaShake_128s() internal.ParamSet {
 	}
 }
 
-func SlhDsaShake_128f() internal.ParamSet {
+func SlhDsaShake_128f() internal.ParamSet { // NIST Level 1
 	return internal.ParamSet{
+		Name: "SLH-DSA-SHAKE-128-F", // unixman
 		Funcs: ParamSetShake{},
 		N:     16,
 		H:     66,
@@ -320,8 +322,9 @@ func SlhDsaShake_128f() internal.ParamSet {
 }
 
 
-func SlhDsaShake_192s() internal.ParamSet {
+func SlhDsaShake_192s() internal.ParamSet { // NIST Level 3
 	return internal.ParamSet{
+		Name: "SLH-DSA-SHAKE-192-S", // unixman
 		Funcs: ParamSetShake{},
 		N:     24,
 		H:     63,
@@ -334,8 +337,9 @@ func SlhDsaShake_192s() internal.ParamSet {
 	}
 }
 
-func SlhDsaShake_192f() internal.ParamSet {
+func SlhDsaShake_192f() internal.ParamSet { // NIST Level 3
 	return internal.ParamSet{
+		Name: "SLH-DSA-SHAKE-192-F", // unixman
 		Funcs: ParamSetShake{},
 		N:     24,
 		H:     66,
@@ -349,8 +353,9 @@ func SlhDsaShake_192f() internal.ParamSet {
 }
 
 
-func SlhDsaShake_256s() internal.ParamSet {
+func SlhDsaShake_256s() internal.ParamSet { // NIST Level 5
 	return internal.ParamSet{
+		Name: "SLH-DSA-SHAKE-256-S", // unixman
 		Funcs: ParamSetShake{},
 		N:     32,
 		H:     64,
@@ -363,8 +368,9 @@ func SlhDsaShake_256s() internal.ParamSet {
 	}
 }
 
-func SlhDsaShake_256f() internal.ParamSet {
+func SlhDsaShake_256f() internal.ParamSet { // NIST Level 5
 	return internal.ParamSet{
+		Name: "SLH-DSA-SHAKE-256-F", // unixman
 		Funcs: ParamSetShake{},
 		N:     32,
 		H:     68,
@@ -379,8 +385,9 @@ func SlhDsaShake_256f() internal.ParamSet {
 
 
 
-func SlhDsaSha2_128s() internal.ParamSet {
+func SlhDsaSha2_128s() internal.ParamSet { // NIST Level 1
 	return internal.ParamSet{
+		Name: "SLH-DSA-SHA2-128-S", // unixman
 		Funcs: ParamSetSha2Cat1{},
 		N:     16,
 		H:     63,
@@ -393,8 +400,9 @@ func SlhDsaSha2_128s() internal.ParamSet {
 	}
 }
 
-func SlhDsaSha2_128f() internal.ParamSet {
+func SlhDsaSha2_128f() internal.ParamSet { // NIST Level 1
 	return internal.ParamSet{
+		Name: "SLH-DSA-SHA2-128-F", // unixman
 		Funcs: ParamSetSha2Cat1{},
 		N:     16,
 		H:     66,
@@ -408,8 +416,9 @@ func SlhDsaSha2_128f() internal.ParamSet {
 }
 
 
-func SlhDsaSha2_192s() internal.ParamSet {
+func SlhDsaSha2_192s() internal.ParamSet { // NIST Level 3
 	return internal.ParamSet{
+		Name: "SLH-DSA-SHA2-192-S", // unixman
 		Funcs: ParamSetSha2Cat3{},
 		N:     24,
 		H:     63,
@@ -422,8 +431,9 @@ func SlhDsaSha2_192s() internal.ParamSet {
 	}
 }
 
-func SlhDsaSha2_192f() internal.ParamSet {
+func SlhDsaSha2_192f() internal.ParamSet { // NIST Level 3
 	return internal.ParamSet{
+		Name: "SLH-DSA-SHA2-192-F", // unixman
 		Funcs: ParamSetSha2Cat3{},
 		N:     24,
 		H:     66,
@@ -437,8 +447,9 @@ func SlhDsaSha2_192f() internal.ParamSet {
 }
 
 
-func SlhDsaSha2_256s() internal.ParamSet {
+func SlhDsaSha2_256s() internal.ParamSet { // NIST Level 5
 	return internal.ParamSet{
+		Name: "SLH-DSA-SHA2-256-S", // unixman
 		Funcs: ParamSetSha2Cat5{},
 		N:     32,
 		H:     64,
@@ -451,8 +462,9 @@ func SlhDsaSha2_256s() internal.ParamSet {
 	}
 }
 
-func SlhDsaSha2_256f() internal.ParamSet {
+func SlhDsaSha2_256f() internal.ParamSet { // NIST Level 5
 	return internal.ParamSet{
+		Name: "SLH-DSA-SHA2-256-F", // unixman
 		Funcs: ParamSetSha2Cat5{},
 		N:     32,
 		H:     68,

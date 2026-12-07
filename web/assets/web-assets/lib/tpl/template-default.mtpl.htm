@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- TPL Default: r.20260903 (go) -->
+<!-- TPL Default: r.20261020 (go) -->
 <!-- Settings: [###SEMAPHORE|smartlist|html###] -->
 <html><!-- Language: [###LANG|html###] -->
 <head>
@@ -27,36 +27,12 @@
 [%%%IF:SEMAPHORE:&*<skip:js>;(0)%%%]
 <!-- no base/framework js -->
 [%%%ELSE:SEMAPHORE(0)%%%]
-[@@@SUB-TEMPLATE:tpl-js-base-jquery.inc.mtpl.htm@@@]
 [@@@SUB-TEMPLATE:tpl-js-framework.inc.mtpl.htm@@@]
-[%%%IF:SEMAPHORE:&*<load:js-idle>;(1)%%%]
-<!-- JsIdle -->
-<script defer src="lib/js-app/jquery.idle.js?[###RELEASE-HASH|url|html###]"></script>
-[%%%ELSE:SEMAPHORE(1)%%%]
-<!-- JsIdle: skip -->
-[%%%/IF:SEMAPHORE(1)%%%]
-[%%%IF:SEMAPHORE:&*<load:js-stopwatch>;%%%]
-<!-- StopWatch -->
-<script src="lib/js-app/jquery.stopwatch.js?[###RELEASE-HASH|url|html###]"></script>
-[%%%ELSE:SEMAPHORE%%%]
-<!-- StopWatch: skip -->
-[%%%/IF:SEMAPHORE%%%]
-[%%%IF:SEMAPHORE:&*<load:js-sparkline>;%%%]
-<!-- SparkLine -->
-<script src="lib/js-app/jquery.sparkline.js?[###RELEASE-HASH|url|html###]"></script>
-[%%%ELSE:SEMAPHORE%%%]
-<!-- SparkLine: skip -->
-[%%%/IF:SEMAPHORE%%%]
-[%%%IF:SEMAPHORE:&*<load:js-media>;(1)%%%]
-[@@@SUB-TEMPLATE:tpl-js-media.inc.mtpl.htm@@@]
-[%%%ELSE:SEMAPHORE(1)%%%]
-<!-- MediaJS: skip -->
-[%%%/IF:SEMAPHORE(1)%%%]
-[%%%IF:SEMAPHORE:&*<load:js-ui>;(1)%%%]
-[@@@SUB-TEMPLATE:tpl-js-ui.inc.mtpl.htm@@@]
-[%%%ELSE:SEMAPHORE(1)%%%]
-<!-- LightJS: skip -->
-[%%%/IF:SEMAPHORE(1)%%%]
+[%%%IF:SEMAPHORE:&*<load:js-jquery>;(123)%%%]
+[@@@SUB-TEMPLATE:tpl-js-jquery-and-plugins.inc.mtpl.htm@@@]
+[%%%ELSE:SEMAPHORE(123)%%%]
+<!-- skip jquery -->
+[%%%/IF:SEMAPHORE(123)%%%]
 [%%%/IF:SEMAPHORE(0)%%%]
 [%%%IF:HEAD-CSS:==;%%%]
 <!-- no head css -->
@@ -110,11 +86,6 @@
 [@@@SUB-TEMPLATE:tpl-js-mathlatex.inc.mtpl.htm@@@]
 [%%%ELSE:SEMAPHORE(1)%%%]
 <!-- MathLatex: skip -->
-[%%%/IF:SEMAPHORE(1)%%%]
-[%%%IF:SEMAPHORE:&*<load:unveil-js>;(1)%%%]
-[@@@SUB-TEMPLATE:tpl-js-unveil.inc.mtpl.htm@@@]
-[%%%ELSE:SEMAPHORE(1)%%%]
-<!-- Unveil: skip -->
 [%%%/IF:SEMAPHORE(1)%%%]
 [%%%/IF:SEMAPHORE(0)%%%]
 <!-- #.# -->

@@ -1,0 +1,9 @@
+github.com/chelpis/circl/tree/mayo @head.20260921
+
+go 1.21
+
+refactored by unixman # r.20260922
+fixes:
+    * mode 1 and mode 2 updated to NIST round 3
+    * mode 3 and mode 5 kept as original, broken with newer parameters from NIST round 3
+

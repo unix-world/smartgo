@@ -1,12 +1,11 @@
+
 package jwt
 
 // modified by unixman: fix B64: add panic handler ; jsonEncode ; catch invalid pad L=3
-// r.20250207.2358
+// r.20260922.2358
 
 import (
-	"log"
 	"errors"
-	"runtime/debug"
 
 	"bytes"
 	"strings"
@@ -70,6 +69,8 @@ func NewWithClaims(method SigningMethod, claims Claims) *Token {
 // SignedString creates and returns a complete, signed JWT.
 // The token is signed using the SigningMethod specified in the token.
 func (t *Token) SignedString(key interface{}) (string, error) {
+	defer panicHandler() // by unixman
+
 	var sig, sstr string
 	var err error
 	if sstr, err = t.SigningString(); err != nil {
@@ -86,6 +87,8 @@ func (t *Token) SignedString(key interface{}) (string, error) {
 // need this for something special, just go straight for
 // the SignedString.
 func (t *Token) SigningString() (string, error) {
+	defer panicHandler() // by unixman
+
 	var err error
 	var jsonValue []byte
 
@@ -112,6 +115,8 @@ func (t *Token) SigningString() (string, error) {
 // For more details about the importance of validating the 'alg' claim,
 // see https://auth0.com/blog/critical-vulnerabilities-in-json-web-token-libraries/
 func Parse(tokenString string, keyFunc Keyfunc, options ...ParserOption) (*Token, error) {
+	defer panicHandler() // by unixman
+
 	return NewParser(options...).Parse(tokenString, keyFunc)
 }
 
@@ -121,14 +126,16 @@ func Parse(tokenString string, keyFunc Keyfunc, options ...ParserOption) (*Token
 // make sure that a) you either embed a non-pointer version of the claims or b) if you are using a pointer, allocate the
 // proper memory for it before passing in the overall claims, otherwise you might run into a panic.
 func ParseWithClaims(tokenString string, claims Claims, keyFunc Keyfunc, options ...ParserOption) (*Token, error) {
+	defer panicHandler() // by unixman
+
 	return NewParser(options...).ParseWithClaims(tokenString, claims, keyFunc)
 }
 
 //-- unixman
 func jsonEncode(data interface{}) ([]byte, error) {
 	//--
-	defer panicHandler()
-	//-- no need any panic handler
+	defer panicHandler() // by unixman
+	//--
 	out := bytes.Buffer{}
 	//--
 	encoder := json.NewEncoder(&out)
@@ -147,7 +154,8 @@ func jsonEncode(data interface{}) ([]byte, error) {
 // EncodeSegment encodes a JWT specific base64url encoding with padding stripped
 func EncodeSegment(seg []byte) string {
 	defer panicHandler() // by unixman
-	return base64.RawURLEncoding.EncodeToString(seg)
+
+	return strings.TrimSpace(base64.RawURLEncoding.EncodeToString(seg))
 }
 
 // DecodeSegment decodes a JWT specific base64url encoding with padding stripped
@@ -156,14 +164,14 @@ func DecodeSegment(seg string) ([]byte, error) {
 	//-- unixman
 	defer panicHandler() // req. by base64 decode panic handler with malformed data
 
+	seg = strings.TrimSpace(seg)
 	if(seg == "") {
 		return nil, errors.New("Empty Data")
 	}
 	//-- #unixman
 
 	encoding := base64.RawURLEncoding
-
-	if DecodePaddingAllowed {
+	if(DecodePaddingAllowed) {
 		//-- fix by unixman
 	//	if l := len(seg) % 4; l > 0 {
 		var l int = len(seg) % 4
@@ -176,19 +184,21 @@ func DecodeSegment(seg string) ([]byte, error) {
 		//-- #fix
 		encoding = base64.URLEncoding
 	}
-
-	if DecodeStrict {
+	if(DecodeStrict) {
 		encoding = encoding.Strict()
 	}
 
-	return encoding.DecodeString(seg)
+	//-- unixman
+	byt, errByt := encoding.DecodeString(seg)
+	if(errByt != nil) {
+		return nil, errByt
+	}
+	if(len(byt) <= 0) {
+		return nil, errors.New("Empty Segment after B64 Decoding")
+	} //end if
+	//-- #
+
+	return byt, nil
 }
 
-//-- unixman
-func panicHandler() {
-	if panicInfo := recover(); panicInfo != nil {
-		log.Println("[ERROR] !!! PANIC Recovered:", panicInfo, "by jwt.DecodeSegment")
-		log.Println("[PANIC] !!! Debug Stack Trace:", string(debug.Stack()), "from jwt.DecodeSegment")
-	} //end if
-}
-//-- #
+// #end

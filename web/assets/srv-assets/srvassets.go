@@ -1,7 +1,7 @@
 
 // GO Lang :: SmartGo / Web Assets (server) :: Smart.Go.Framework
 // (c) 2020-present unix-world.org
-// r.20260903.2358 :: STABLE
+// r.20261207.2358 :: STABLE
 
 // Req: go 1.16 or later (embed.FS is N/A on Go 1.15 or lower)
 package srvassets
@@ -19,7 +19,7 @@ import (
 //-----
 
 const(
-	VERSION string = "r.20260903.2358"
+	VERSION string = "r.20261207.2358"
 )
 
 var (
@@ -290,27 +290,32 @@ func htmlServerSelectTemplate(titleText string, headHtml string, bodyHtml string
 	//--
 	if(loadjs == true) {
 		//--
-		const jsJQueryBase string = "lib/js/jquery/jquery.js"
-		assetsAll = append(assetsAll, assets.TAG_JS_START + smart.EscapeHtml(jsJQueryBase) + assets.TAG_JS_END)
-		const jsJQuerySettings string = "lib/js/jquery/settings-jquery.js"
-		assetsAll = append(assetsAll, assets.TAG_JS_START + smart.EscapeHtml(jsJQuerySettings) + assets.TAG_JS_END)
-		const jsJQuerySmartCompat string = "lib/js/jquery/jquery.smart.compat.js"
-		assetsAll = append(assetsAll, assets.TAG_JS_START + smart.EscapeHtml(jsJQuerySmartCompat) + assets.TAG_JS_END)
-		//--
-		const cssJQueryGrowl string = "lib/js/jquery/growl/jquery.toastr.css"
-		assetsAll = append(assetsAll, assets.TAG_CSS_START + smart.EscapeHtml(cssJQueryGrowl) + assets.TAG_CSS_END)
-		const jsJQueryGrowl string = "lib/js/jquery/growl/jquery.toastr.js"
-		assetsAll = append(assetsAll, assets.TAG_JS_START + smart.EscapeHtml(jsJQueryGrowl) + assets.TAG_JS_END)
-		//--
-		const cssJQueryAlertable string = "lib/js/jquery/jquery.alertable.css"
-		assetsAll = append(assetsAll, assets.TAG_CSS_START + smart.EscapeHtml(cssJQueryAlertable) + assets.TAG_CSS_END)
-		const jsJQueryAlertable string = "lib/js/jquery/jquery.alertable.js"
-		assetsAll = append(assetsAll, assets.TAG_JS_START + smart.EscapeHtml(jsJQueryAlertable) + assets.TAG_JS_END)
-		//--
 		const jsSfSettings string = "lib/js/framework/smart-framework-settings.js"
 		assetsAll = append(assetsAll, assets.TAG_JS_START + smart.EscapeHtml(jsSfSettings) + assets.TAG_JS_END)
 		const jsSfPak string = "lib/js/framework/smart-framework.pak.js"
 		assetsAll = append(assetsAll, assets.TAG_JS_START + smart.EscapeHtml(jsSfPak) + assets.TAG_JS_END)
+		//--
+		const cssAlertable string = "lib/js/framework/ui/alertable/alertable.css"
+		assetsAll = append(assetsAll, assets.TAG_CSS_START + smart.EscapeHtml(cssAlertable) + assets.TAG_CSS_END)
+		const jsAlertable string = "lib/js/framework/ui/alertable/alertable.js"
+		assetsAll = append(assetsAll, assets.TAG_JS_START + smart.EscapeHtml(jsAlertable) + assets.TAG_JS_END)
+		//--
+		const cssNotify string = "lib/js/framework/ui/notify/notify.css"
+		assetsAll = append(assetsAll, assets.TAG_CSS_START + smart.EscapeHtml(cssNotify) + assets.TAG_CSS_END)
+		const jsNotify string = "lib/js/framework/ui/notify/notify.js"
+		assetsAll = append(assetsAll, assets.TAG_JS_START + smart.EscapeHtml(jsNotify) + assets.TAG_JS_END)
+		//--
+		const cssAcomplete string = "lib/js/framework/ui/autocomplete/autocomplete.css"
+		assetsAll = append(assetsAll, assets.TAG_CSS_START + smart.EscapeHtml(cssAcomplete) + assets.TAG_CSS_END)
+		const jsAcomplete string = "lib/js/framework/ui/autocomplete/autocomplete.js"
+		assetsAll = append(assetsAll, assets.TAG_JS_START + smart.EscapeHtml(jsAcomplete) + assets.TAG_JS_END)
+		//--
+		/*
+		const jsJQueryBase string = "lib/js/jquery/jquery.js"
+		assetsAll = append(assetsAll, assets.TAG_JS_START + smart.EscapeHtml(jsJQueryBase) + assets.TAG_JS_END)
+		const jsJQuerySettings string = "lib/js/jquery/settings-jquery.js"
+		assetsAll = append(assetsAll, assets.TAG_JS_START + smart.EscapeHtml(jsJQuerySettings) + assets.TAG_JS_END)
+		*/
 		//--
 	} else {
 		assetsAll = append(assetsAll, `<!-- JS: skip -->`)

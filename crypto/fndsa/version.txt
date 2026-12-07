@@ -1,0 +1,9 @@
+github.com/pornin/go-fn-dsa @head.20260916
+
+go 1.17
+
+modified by unixman # r.20260918
+	* disable weak modes:
+	* allow just logn=9 (512) | logn=10 (1024) ; the rest of modes are insecure, may be used just for research purposes (theory) but not in practice
+	* add version
+

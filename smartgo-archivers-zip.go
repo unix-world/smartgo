@@ -1,7 +1,7 @@
 
 // GO Lang :: SmartGo :: Smart.Go.Framework
 // (c) 2021-present, unix-world.org
-// r.20260915.2358 :: STABLE
+// r.20261207.2358 :: STABLE
 // [ ARCHIVERS / ZIP ]
 
 // REQUIRE: go 1.24 or later
@@ -127,8 +127,8 @@ func ZipArchive(files map[string][]byte, verifyCompressed bool) ([]byte, error) 
 		return nil, NewError("Zip: archive close error: " + errClose.Error())
 	} //end if
 	//--
-	byts := buf.Bytes()
-	if(byts == nil) {
+	var byts []byte = buf.Bytes()
+	if(BytesEmpty(byts)) {
 		return nil, NewError("Zip: archived data is Null")
 	} //end if
 	//--
@@ -152,7 +152,7 @@ func ZipArchive(files map[string][]byte, verifyCompressed bool) ([]byte, error) 
 			if(ok != true) {
 				return nil, NewError("Compressed Data Verification Failed, Missing entry at position #" + ConvertUInt64ToStr(ix) + " / Path `" + k + "`")
 			} //end if
-			if(vv == nil) {
+			if(vv == nil) { // DO NOT test if empty, to allow empty files, just test if Null !
 				return nil, NewError("Compressed Data Verification Failed, Content is Null entry at position #" + ConvertUInt64ToStr(ix) + " / Path `" + k + "`")
 			} //end if
 			if(len(vv) != len(v)) {
@@ -196,7 +196,7 @@ func ZipUnarchive(zipData []byte, permissive bool) (map[string][]byte, error) { 
 	//--
 	var noFiles map[string][]byte = map[string][]byte{}
 	//--
-	if(zipData == nil) {
+	if(BytesEmpty(zipData)) {
 		return noFiles, NewError("Zip Archive: Content is Empty")
 	} //end if
 	//--
@@ -300,7 +300,7 @@ func ZipUnarchive(zipData []byte, permissive bool) (map[string][]byte, error) { 
 				} else {
 					return noFiles, NewError(msg)
 				} //end if else
-			} else if(unzippedBytes == nil) {
+			} else if(unzippedBytes == nil) { // DO NOT test if empty, to allow empty files, just test if Null !
 				var msg string = "Zip Archive: the File: `" + fName + "` at Key: #" + ConvertIntToStr(key) + " # Unzip Content is Empty"
 				if(permissive == true) { // not fatal, let it continue
 					log.Println("[NOTICE]", CurrentFunctionName(), msg)
@@ -346,7 +346,7 @@ func zipArchReadFileFromMemory(zf *zip.File) ([]byte, error) {
 		return nil, errRd
 	} //end if
 	//--
-	return data, nil
+	return data, nil // DO NOT TEST HERE IF DATA IS EMPTY OR NULL, WILL TEST ON CALL ; should allow empty files but non-Null
 	//--
 } //END FUNCTION
 

@@ -1,4 +1,4 @@
-// JS-Script (UM): wgsl.js @ 2026-08-30 06:27:09 +0000
+// JS-Script (UM): wgsl.js @ 2026-10-20 01:56:25 +0000
 define("vs/assets/wgsl",["exports"],function(e){"use strict";const t={comments:{lineComment:"//",blockComment:["/*","*/"]},brackets:[["{","}"],["[","]"],["(",")"]],autoClosingPairs:[{open:"[",close:"]"},{open:"{",close:"}"},{open:"(",close:")"}],surroundingPairs:[{open:"{",close:"}"},{open:"[",close:"]"},{open:"(",close:")"}]};function r(e){let t=[];const r=e.split(/\t+|\r+|\n+| +/);for(let e=0;e<r.length;++e){if(r[e].length>0){t.push(r[e])}}return t}const a=r("true false");const o=r(`
 				alias
 				break

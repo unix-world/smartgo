@@ -4,7 +4,7 @@ Go 1.14 or later
 
 github.com/ebfe/signify
 
-# refactored by unixman as:
+# refactored by unixman + fixes # r.20260922
 github.com/unix-world/smartgo/crypto/signify
 
 modified by unixman

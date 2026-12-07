@@ -1,7 +1,7 @@
 
 // GO Lang :: SmartGo :: Smart.Go.Framework
 // (c) 2020-present unix-world.org
-// r.20260915.2358 :: STABLE
+// r.20261207.2358 :: STABLE
 // [ SMART.CORE ]
 
 // REQUIRE: go 1.24 or later (depends on Go generics, available since go 1.18 but stable only since go 1.19 and optimal just after go 1.22)

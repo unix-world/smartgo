@@ -1,7 +1,7 @@
 
 // GO Lang :: SmartGo / Web HTTP Utils :: Smart.Go.Framework
 // (c) 2020-present unix-world.org
-// r.20260829.2358 :: STABLE
+// r.20261016.2358 :: STABLE
 
 // Req: go 1.17 or later (time NanoSecond is N/A on Go 1.16 or lower)
 // Req: go 1.16 or later (embed.FS is N/A on Go 1.15 or lower)
@@ -42,7 +42,7 @@ import (
 //-----
 
 const (
-	VERSION string = "r.20260829.2358"
+	VERSION string = "r.20261016.2358"
 
 	//--
 	DEFAULT_CLIENT_UA string = smart.DEFAULT_BROWSER_UA
@@ -287,7 +287,14 @@ type visitor struct {
 //-----
 
 
-func TlsConfigClient(insecureSkipVerify bool, serverPEM string) tls.Config {
+type ClientTlsCerts struct {
+	ServerPem     string
+	ClientPemCert string // mTLS
+	ClientPemKey  string // mTLS
+}
+
+
+func TlsConfigClient(insecureSkipVerify bool, clientTlsCerts *ClientTlsCerts) tls.Config {
 	//--
 	defer smart.PanicHandler()
 	//--
@@ -302,16 +309,34 @@ func TlsConfigClient(insecureSkipVerify bool, serverPEM string) tls.Config {
 		cfg.InsecureSkipVerify = false
 	} //end if
 	//--
-	serverPEM = smart.StrTrimWhitespaces(serverPEM)
+	var serverPEM     string = ""
+	var clientPemCert string = ""
+	var clientPemKey  string = ""
+	if(clientTlsCerts != nil) {
+		serverPEM     = smart.StrTrimWhitespaces(clientTlsCerts.ServerPem)
+		clientPemCert = smart.StrTrimWhitespaces(clientTlsCerts.ClientPemCert)
+		clientPemKey  = smart.StrTrimWhitespaces(clientTlsCerts.ClientPemKey)
+	} //end if
+	//--
 	if(serverPEM != "") {
 		roots := x509.NewCertPool()
 		ok := roots.AppendCertsFromPEM([]byte(serverPEM))
 		if(ok) {
 			cfg.RootCAs = roots
-			log.Println("[NOTICE] " + smart.CurrentFunctionName() + ": Appending a custom Server Certificate to the default x509 Root:", len(serverPEM), "bytes")
+			log.Println("[NOTICE]", smart.CurrentFunctionName(), "Appending a custom Server x509 Certificate to the default Root:", len(serverPEM), "bytes")
 		} else {
-			log.Println("[ERROR] " + smart.CurrentFunctionName() + ": Failed to parse server certificate")
+			log.Println("[ERROR]", smart.CurrentFunctionName(), "Failed to parse Server x509 Certificate")
 		} //end if
+	} //end if
+	//--
+	if((clientPemCert != "") && (clientPemKey != "")) { // mTLS
+		cert, err := tls.X509KeyPair([]byte(clientPemCert), []byte(clientPemKey))
+		if(err != nil) {
+			log.Println("[ERROR]", smart.CurrentFunctionName(), "Failed to parse Client x509 Certificate:", err)
+		} else {
+			cfg.Certificates = []tls.Certificate{cert}
+			log.Println("[NOTICE]", smart.CurrentFunctionName(), "Using a custom Client x509 Certificate:", len(clientPemCert + "\n" + clientPemKey), "bytes")
+		} //end if else
 	} //end if
 	//--
 	return cfg
@@ -363,7 +388,7 @@ type HttpClientRequest struct {
 //-----
 
 
-func HttpClientDoRequestHEAD(uri string, tlsServerPEM string, tlsInsecureSkipVerify bool, hdrsArr map[string][]string, ckyArr map[string]string, timeoutSec uint32, maxRedirects uint8, authUsername string, authPassword string) HttpClientRequest {
+func HttpClientDoRequestHEAD(uri string, clientTlsCerts *ClientTlsCerts, tlsInsecureSkipVerify bool, hdrsArr map[string][]string, ckyArr map[string]string, timeoutSec uint32, maxRedirects uint8, authUsername string, authPassword string) HttpClientRequest {
 	//--
 	var method string = HTTP_METHOD_HEAD
 	var extraFlag uint16 = 0 // default
@@ -373,14 +398,14 @@ func HttpClientDoRequestHEAD(uri string, tlsServerPEM string, tlsInsecureSkipVer
 	var downloadLocalDirPath string = ""
 	var maxBytesRead uint64 = HTTP_CLI_DEF_BODY_READ_SIZE
 	//--
-	return httpClientDoRequest(method, uri, tlsServerPEM, tlsInsecureSkipVerify, optsArr, hdrsArr, ckyArr, extraFlag, postArr, upldLocalFilePath, downloadLocalDirPath, timeoutSec, maxBytesRead, maxRedirects, authUsername, authPassword)
+	return httpClientDoRequest(method, uri, clientTlsCerts, tlsInsecureSkipVerify, optsArr, hdrsArr, ckyArr, extraFlag, postArr, upldLocalFilePath, downloadLocalDirPath, timeoutSec, maxBytesRead, maxRedirects, authUsername, authPassword)
 	//--
 } //END FUNCTION
 
 
 // IMPORTANT: will not rewrite the download file if exists ... must be previous deleted !
 // can handle: GET or POST
-func HttpClientDoRequestDownloadFile(downloadLocalDirPath string, method string, uri string, tlsServerPEM string, tlsInsecureSkipVerify bool, hdrsArr map[string][]string, ckyArr map[string]string, postArr map[string][]string, timeoutSec uint32, maxRedirects uint8, authUsername string, authPassword string) HttpClientRequest {
+func HttpClientDoRequestDownloadFile(downloadLocalDirPath string, method string, uri string, clientTlsCerts *ClientTlsCerts, tlsInsecureSkipVerify bool, hdrsArr map[string][]string, ckyArr map[string]string, postArr map[string][]string, timeoutSec uint32, maxRedirects uint8, authUsername string, authPassword string) HttpClientRequest {
 	//--
 	// NOTICE: NOT Possible to use POST variable keys starting with `@` with this method, is specific disabled below by extraFlag ; {{{SYNC-POST-VARS-@-VARS}}}
 	//--
@@ -404,12 +429,12 @@ func HttpClientDoRequestDownloadFile(downloadLocalDirPath string, method string,
 	//--
 	var maxBytesRead uint64 = 0 // there is no limit when saving to a file ...
 	//--
-	return httpClientDoRequest(method, uri, tlsServerPEM, tlsInsecureSkipVerify, optsArr, hdrsArr, ckyArr, extraFlag, postArr, upldLocalFilePath, downloadLocalDirPath, timeoutSec, maxBytesRead, maxRedirects, authUsername, authPassword)
+	return httpClientDoRequest(method, uri, clientTlsCerts, tlsInsecureSkipVerify, optsArr, hdrsArr, ckyArr, extraFlag, postArr, upldLocalFilePath, downloadLocalDirPath, timeoutSec, maxBytesRead, maxRedirects, authUsername, authPassword)
 	//--
 } //END FUNCTION
 
 
-func HttpClientDoRequestGET(uri string, tlsServerPEM string, tlsInsecureSkipVerify bool, hdrsArr map[string][]string, ckyArr map[string]string, timeoutSec uint32, maxBytesRead uint64, maxRedirects uint8, authUsername string, authPassword string) HttpClientRequest {
+func HttpClientDoRequestGET(uri string, clientTlsCerts *ClientTlsCerts, tlsInsecureSkipVerify bool, hdrsArr map[string][]string, ckyArr map[string]string, timeoutSec uint32, maxBytesRead uint64, maxRedirects uint8, authUsername string, authPassword string) HttpClientRequest {
 	//--
 	var method string = HTTP_METHOD_GET
 	var extraFlag uint16 = 0 // default
@@ -422,12 +447,12 @@ func HttpClientDoRequestGET(uri string, tlsServerPEM string, tlsInsecureSkipVeri
 		maxBytesRead = HTTP_CLI_MAX_BODY_READ_SIZE
 	} //end if
 	//--
-	return httpClientDoRequest(method, uri, tlsServerPEM, tlsInsecureSkipVerify, optsArr, hdrsArr, ckyArr, extraFlag, postArr, upldLocalFilePath, downloadLocalDirPath, timeoutSec, maxBytesRead, maxRedirects, authUsername, authPassword)
+	return httpClientDoRequest(method, uri, clientTlsCerts, tlsInsecureSkipVerify, optsArr, hdrsArr, ckyArr, extraFlag, postArr, upldLocalFilePath, downloadLocalDirPath, timeoutSec, maxBytesRead, maxRedirects, authUsername, authPassword)
 	//--
 } //END FUNCTION
 
 
-func HttpClientDoRequestPOST(uri string, tlsServerPEM string, tlsInsecureSkipVerify bool, hdrsArr map[string][]string, ckyArr map[string]string, allowPostFiles bool, postArr map[string][]string, timeoutSec uint32, maxBytesRead uint64, maxRedirects uint8, authUsername string, authPassword string) HttpClientRequest {
+func HttpClientDoRequestPOST(uri string, clientTlsCerts *ClientTlsCerts, tlsInsecureSkipVerify bool, hdrsArr map[string][]string, ckyArr map[string]string, allowPostFiles bool, postArr map[string][]string, timeoutSec uint32, maxBytesRead uint64, maxRedirects uint8, authUsername string, authPassword string) HttpClientRequest {
 	//--
 	// SECURITY NOTICE: ALL POST variable keys starting with `@` will be considered file paths as CURL POST parameters ; {{{SYNC-POST-VARS-@-VARS}}}
 	// to ENABLE @file POST fields the allowPostFiles must be explicit set to TRUE, otherwise for security reasons set to FALSE
@@ -446,12 +471,12 @@ func HttpClientDoRequestPOST(uri string, tlsServerPEM string, tlsInsecureSkipVer
 		maxBytesRead = HTTP_CLI_DEF_BODY_READ_SIZE
 	} //end if
 	//--
-	return httpClientDoRequest(method, uri, tlsServerPEM, tlsInsecureSkipVerify, optsArr, hdrsArr, ckyArr, extraFlag, postArr, upldLocalFilePath, downloadLocalDirPath, timeoutSec, maxBytesRead, maxRedirects, authUsername, authPassword)
+	return httpClientDoRequest(method, uri, clientTlsCerts, tlsInsecureSkipVerify, optsArr, hdrsArr, ckyArr, extraFlag, postArr, upldLocalFilePath, downloadLocalDirPath, timeoutSec, maxBytesRead, maxRedirects, authUsername, authPassword)
 	//--
 } //END FUNCTION
 
 
-func HttpClientDoRequestPSTBody(postMime string, postBody string, uri string, tlsServerPEM string, tlsInsecureSkipVerify bool, hdrsArr map[string][]string, ckyArr map[string]string, timeoutSec uint32, maxRedirects uint8, authUsername string, authPassword string) HttpClientRequest {
+func HttpClientDoRequestPSTBody(postMime string, postBody string, uri string, clientTlsCerts *ClientTlsCerts, tlsInsecureSkipVerify bool, hdrsArr map[string][]string, ckyArr map[string]string, timeoutSec uint32, maxRedirects uint8, authUsername string, authPassword string) HttpClientRequest {
 	//--
 	// Have NO POST Variables, but POST Body
 	//--
@@ -468,12 +493,12 @@ func HttpClientDoRequestPSTBody(postMime string, postBody string, uri string, tl
 	var downloadLocalDirPath string = ""
 	var maxBytesRead uint64 = HTTP_CLI_DEF_BODY_READ_SIZE
 	//--
-	return httpClientDoRequest(method, uri, tlsServerPEM, tlsInsecureSkipVerify, optsArr, hdrsArr, ckyArr, extraFlag, postArr, upldLocalFilePath, downloadLocalDirPath, timeoutSec, maxBytesRead, maxRedirects, authUsername, authPassword)
+	return httpClientDoRequest(method, uri, clientTlsCerts, tlsInsecureSkipVerify, optsArr, hdrsArr, ckyArr, extraFlag, postArr, upldLocalFilePath, downloadLocalDirPath, timeoutSec, maxBytesRead, maxRedirects, authUsername, authPassword)
 	//--
 } //END FUNCTION
 
 
-func HttpClientDoRequestPUTFile(upldLocalFilePath string, uri string, tlsServerPEM string, tlsInsecureSkipVerify bool, hdrsArr map[string][]string, ckyArr map[string]string, timeoutSec uint32, maxRedirects uint8, authUsername string, authPassword string) HttpClientRequest {
+func HttpClientDoRequestPUTFile(upldLocalFilePath string, uri string, clientTlsCerts *ClientTlsCerts, tlsInsecureSkipVerify bool, hdrsArr map[string][]string, ckyArr map[string]string, timeoutSec uint32, maxRedirects uint8, authUsername string, authPassword string) HttpClientRequest {
 	//--
 	var method string = HTTP_METHOD_PUT
 	var extraFlag uint16 = 0 // default
@@ -482,12 +507,12 @@ func HttpClientDoRequestPUTFile(upldLocalFilePath string, uri string, tlsServerP
 	var downloadLocalDirPath string = ""
 	var maxBytesRead uint64 = HTTP_CLI_DEF_BODY_READ_SIZE
 	//--
-	return httpClientDoRequest(method, uri, tlsServerPEM, tlsInsecureSkipVerify, optsArr, hdrsArr, ckyArr, extraFlag, postArr, upldLocalFilePath, downloadLocalDirPath, timeoutSec, maxBytesRead, maxRedirects, authUsername, authPassword)
+	return httpClientDoRequest(method, uri, clientTlsCerts, tlsInsecureSkipVerify, optsArr, hdrsArr, ckyArr, extraFlag, postArr, upldLocalFilePath, downloadLocalDirPath, timeoutSec, maxBytesRead, maxRedirects, authUsername, authPassword)
 	//--
 } //END FUNCTION
 
 
-func HttpClientDoRequestPUT(putData string, uri string, tlsServerPEM string, tlsInsecureSkipVerify bool, hdrsArr map[string][]string, ckyArr map[string]string, timeoutSec uint32, maxRedirects uint8, authUsername string, authPassword string) HttpClientRequest {
+func HttpClientDoRequestPUT(putData string, uri string, clientTlsCerts *ClientTlsCerts, tlsInsecureSkipVerify bool, hdrsArr map[string][]string, ckyArr map[string]string, timeoutSec uint32, maxRedirects uint8, authUsername string, authPassword string) HttpClientRequest {
 	//--
 	var method string = HTTP_METHOD_PUT
 	var extraFlag uint16 = 0 // default
@@ -500,12 +525,12 @@ func HttpClientDoRequestPUT(putData string, uri string, tlsServerPEM string, tls
 	var downloadLocalDirPath string = ""
 	var maxBytesRead uint64 = HTTP_CLI_DEF_BODY_READ_SIZE
 	//--
-	return httpClientDoRequest(method, uri, tlsServerPEM, tlsInsecureSkipVerify, optsArr, hdrsArr, ckyArr, extraFlag, postArr, upldLocalFilePath, downloadLocalDirPath, timeoutSec, maxBytesRead, maxRedirects, authUsername, authPassword)
+	return httpClientDoRequest(method, uri, clientTlsCerts, tlsInsecureSkipVerify, optsArr, hdrsArr, ckyArr, extraFlag, postArr, upldLocalFilePath, downloadLocalDirPath, timeoutSec, maxBytesRead, maxRedirects, authUsername, authPassword)
 	//--
 } //END FUNCTION
 
 
-func HttpClientDoRequestPATCH(patchData string, uri string, tlsServerPEM string, tlsInsecureSkipVerify bool, hdrsArr map[string][]string, ckyArr map[string]string, timeoutSec uint32, maxRedirects uint8, authUsername string, authPassword string) HttpClientRequest {
+func HttpClientDoRequestPATCH(patchData string, uri string, clientTlsCerts *ClientTlsCerts, tlsInsecureSkipVerify bool, hdrsArr map[string][]string, ckyArr map[string]string, timeoutSec uint32, maxRedirects uint8, authUsername string, authPassword string) HttpClientRequest {
 	//--
 	var method string = HTTP_METHOD_PATCH
 	var extraFlag uint16 = 0 // default
@@ -518,12 +543,12 @@ func HttpClientDoRequestPATCH(patchData string, uri string, tlsServerPEM string,
 	var downloadLocalDirPath string = ""
 	var maxBytesRead uint64 = HTTP_CLI_DEF_BODY_READ_SIZE
 	//--
-	return httpClientDoRequest(method, uri, tlsServerPEM, tlsInsecureSkipVerify, optsArr, hdrsArr, ckyArr, extraFlag, postArr, upldLocalFilePath, downloadLocalDirPath, timeoutSec, maxBytesRead, maxRedirects, authUsername, authPassword)
+	return httpClientDoRequest(method, uri, clientTlsCerts, tlsInsecureSkipVerify, optsArr, hdrsArr, ckyArr, extraFlag, postArr, upldLocalFilePath, downloadLocalDirPath, timeoutSec, maxBytesRead, maxRedirects, authUsername, authPassword)
 	//--
 } //END FUNCTION
 
 
-func HttpClientDoRequestMKCOL(uri string, tlsServerPEM string, tlsInsecureSkipVerify bool, hdrsArr map[string][]string, ckyArr map[string]string, timeoutSec uint32, maxRedirects uint8, authUsername string, authPassword string) HttpClientRequest {
+func HttpClientDoRequestMKCOL(uri string, clientTlsCerts *ClientTlsCerts, tlsInsecureSkipVerify bool, hdrsArr map[string][]string, ckyArr map[string]string, timeoutSec uint32, maxRedirects uint8, authUsername string, authPassword string) HttpClientRequest {
 	//--
 	var method string = HTTP_METHOD_MKCOL
 	var extraFlag uint16 = 0 // default
@@ -533,12 +558,12 @@ func HttpClientDoRequestMKCOL(uri string, tlsServerPEM string, tlsInsecureSkipVe
 	var downloadLocalDirPath string = ""
 	var maxBytesRead uint64 = HTTP_CLI_DEF_BODY_READ_SIZE
 	//--
-	return httpClientDoRequest(method, uri, tlsServerPEM, tlsInsecureSkipVerify, optsArr, hdrsArr, ckyArr, extraFlag, postArr, upldLocalFilePath, downloadLocalDirPath, timeoutSec, maxBytesRead, maxRedirects, authUsername, authPassword)
+	return httpClientDoRequest(method, uri, clientTlsCerts, tlsInsecureSkipVerify, optsArr, hdrsArr, ckyArr, extraFlag, postArr, upldLocalFilePath, downloadLocalDirPath, timeoutSec, maxBytesRead, maxRedirects, authUsername, authPassword)
 	//--
 } //END FUNCTION
 
 
-func HttpClientDoRequestDELETE(uri string, tlsServerPEM string, tlsInsecureSkipVerify bool, hdrsArr map[string][]string, ckyArr map[string]string, timeoutSec uint32, maxRedirects uint8, authUsername string, authPassword string) HttpClientRequest {
+func HttpClientDoRequestDELETE(uri string, clientTlsCerts *ClientTlsCerts, tlsInsecureSkipVerify bool, hdrsArr map[string][]string, ckyArr map[string]string, timeoutSec uint32, maxRedirects uint8, authUsername string, authPassword string) HttpClientRequest {
 	//--
 	var method string = HTTP_METHOD_DELETE
 	var extraFlag uint16 = 0 // default
@@ -548,12 +573,12 @@ func HttpClientDoRequestDELETE(uri string, tlsServerPEM string, tlsInsecureSkipV
 	var downloadLocalDirPath string = ""
 	var maxBytesRead uint64 = HTTP_CLI_DEF_BODY_READ_SIZE
 	//--
-	return httpClientDoRequest(method, uri, tlsServerPEM, tlsInsecureSkipVerify, optsArr, hdrsArr, ckyArr, extraFlag, postArr, upldLocalFilePath, downloadLocalDirPath, timeoutSec, maxBytesRead, maxRedirects, authUsername, authPassword)
+	return httpClientDoRequest(method, uri, clientTlsCerts, tlsInsecureSkipVerify, optsArr, hdrsArr, ckyArr, extraFlag, postArr, upldLocalFilePath, downloadLocalDirPath, timeoutSec, maxBytesRead, maxRedirects, authUsername, authPassword)
 	//--
 } //END FUNCTION
 
 
-func HttpClientDoRequestCOPY(destinationUri string, overwrite bool, uri string, tlsServerPEM string, tlsInsecureSkipVerify bool, hdrsArr map[string][]string, ckyArr map[string]string, timeoutSec uint32, maxRedirects uint8, authUsername string, authPassword string) HttpClientRequest {
+func HttpClientDoRequestCOPY(destinationUri string, overwrite bool, uri string, clientTlsCerts *ClientTlsCerts, tlsInsecureSkipVerify bool, hdrsArr map[string][]string, ckyArr map[string]string, timeoutSec uint32, maxRedirects uint8, authUsername string, authPassword string) HttpClientRequest {
 	//--
 	var method string = HTTP_METHOD_COPY
 	var extraFlag uint16 = 0 // default
@@ -570,12 +595,12 @@ func HttpClientDoRequestCOPY(destinationUri string, overwrite bool, uri string, 
 	var downloadLocalDirPath string = ""
 	var maxBytesRead uint64 = HTTP_CLI_DEF_BODY_READ_SIZE
 	//--
-	return httpClientDoRequest(method, uri, tlsServerPEM, tlsInsecureSkipVerify, optsArr, hdrsArr, ckyArr, extraFlag, postArr, upldLocalFilePath, downloadLocalDirPath, timeoutSec, maxBytesRead, maxRedirects, authUsername, authPassword)
+	return httpClientDoRequest(method, uri, clientTlsCerts, tlsInsecureSkipVerify, optsArr, hdrsArr, ckyArr, extraFlag, postArr, upldLocalFilePath, downloadLocalDirPath, timeoutSec, maxBytesRead, maxRedirects, authUsername, authPassword)
 	//--
 } //END FUNCTION
 
 
-func HttpClientDoRequestMOVE(destinationUri string, overwrite bool, uri string, tlsServerPEM string, tlsInsecureSkipVerify bool, hdrsArr map[string][]string, ckyArr map[string]string, timeoutSec uint32, maxRedirects uint8, authUsername string, authPassword string) HttpClientRequest {
+func HttpClientDoRequestMOVE(destinationUri string, overwrite bool, uri string, clientTlsCerts *ClientTlsCerts, tlsInsecureSkipVerify bool, hdrsArr map[string][]string, ckyArr map[string]string, timeoutSec uint32, maxRedirects uint8, authUsername string, authPassword string) HttpClientRequest {
 	//--
 	var method string = HTTP_METHOD_MOVE
 	var extraFlag uint16 = 0 // default
@@ -592,12 +617,12 @@ func HttpClientDoRequestMOVE(destinationUri string, overwrite bool, uri string, 
 	var downloadLocalDirPath string = ""
 	var maxBytesRead uint64 = HTTP_CLI_DEF_BODY_READ_SIZE
 	//--
-	return httpClientDoRequest(method, uri, tlsServerPEM, tlsInsecureSkipVerify, optsArr, hdrsArr, ckyArr, extraFlag, postArr, upldLocalFilePath, downloadLocalDirPath, timeoutSec, maxBytesRead, maxRedirects, authUsername, authPassword)
+	return httpClientDoRequest(method, uri, clientTlsCerts, tlsInsecureSkipVerify, optsArr, hdrsArr, ckyArr, extraFlag, postArr, upldLocalFilePath, downloadLocalDirPath, timeoutSec, maxBytesRead, maxRedirects, authUsername, authPassword)
 	//--
 } //END FUNCTION
 
 
-func HttpClientDoRequestPROPFIND(uri string, tlsServerPEM string, tlsInsecureSkipVerify bool, hdrsArr map[string][]string, ckyArr map[string]string, timeoutSec uint32, maxRedirects uint8, authUsername string, authPassword string) HttpClientRequest {
+func HttpClientDoRequestPROPFIND(uri string, clientTlsCerts *ClientTlsCerts, tlsInsecureSkipVerify bool, hdrsArr map[string][]string, ckyArr map[string]string, timeoutSec uint32, maxRedirects uint8, authUsername string, authPassword string) HttpClientRequest {
 	//--
 	var method string = HTTP_METHOD_PROPFIND
 	var extraFlag uint16 = 0 // default
@@ -607,12 +632,12 @@ func HttpClientDoRequestPROPFIND(uri string, tlsServerPEM string, tlsInsecureSki
 	var downloadLocalDirPath string = ""
 	var maxBytesRead uint64 = HTTP_CLI_DEF_BODY_READ_SIZE
 	//--
-	return httpClientDoRequest(method, uri, tlsServerPEM, tlsInsecureSkipVerify, optsArr, hdrsArr, ckyArr, extraFlag, postArr, upldLocalFilePath, downloadLocalDirPath, timeoutSec, maxBytesRead, maxRedirects, authUsername, authPassword)
+	return httpClientDoRequest(method, uri, clientTlsCerts, tlsInsecureSkipVerify, optsArr, hdrsArr, ckyArr, extraFlag, postArr, upldLocalFilePath, downloadLocalDirPath, timeoutSec, maxBytesRead, maxRedirects, authUsername, authPassword)
 	//--
 } //END FUNCTION
 
 
-func HttpClientDoRequestOPTIONS(uri string, tlsServerPEM string, tlsInsecureSkipVerify bool, hdrsArr map[string][]string, ckyArr map[string]string, timeoutSec uint32, maxRedirects uint8, authUsername string, authPassword string) HttpClientRequest {
+func HttpClientDoRequestOPTIONS(uri string, clientTlsCerts *ClientTlsCerts, tlsInsecureSkipVerify bool, hdrsArr map[string][]string, ckyArr map[string]string, timeoutSec uint32, maxRedirects uint8, authUsername string, authPassword string) HttpClientRequest {
 	//--
 	var method string = HTTP_METHOD_OPTIONS
 	var extraFlag uint16 = 0 // default
@@ -622,7 +647,7 @@ func HttpClientDoRequestOPTIONS(uri string, tlsServerPEM string, tlsInsecureSkip
 	var downloadLocalDirPath string = ""
 	var maxBytesRead uint64 = HTTP_CLI_DEF_BODY_READ_SIZE
 	//--
-	return httpClientDoRequest(method, uri, tlsServerPEM, tlsInsecureSkipVerify, optsArr, hdrsArr, ckyArr, extraFlag, postArr, upldLocalFilePath, downloadLocalDirPath, timeoutSec, maxBytesRead, maxRedirects, authUsername, authPassword)
+	return httpClientDoRequest(method, uri, clientTlsCerts, tlsInsecureSkipVerify, optsArr, hdrsArr, ckyArr, extraFlag, postArr, upldLocalFilePath, downloadLocalDirPath, timeoutSec, maxBytesRead, maxRedirects, authUsername, authPassword)
 	//--
 } //END FUNCTION
 
@@ -789,7 +814,7 @@ func postArrToHttpFormData(postArr map[string][]string, extraFlag uint16) (err s
 
 // If Auth User/Pass is set will dissalow redirects, by auto-setting maxRedirects=0 !
 // Min Read Limit is 10MB (set maxBytesRead=0 as default) ; Max Read Limit is 1GB (because is in memory !)
-func httpClientDoRequest(method string, uri string, tlsServerPEM string, tlsInsecureSkipVerify bool, optsArr map[string]string, hdrsArr map[string][]string, ckyArr map[string]string, extraFlag uint16, postArr map[string][]string, upldLocalFilePath string, downloadLocalDirPath string, timeoutSec uint32, maxBytesRead uint64, maxRedirects uint8, authUsername string, authPassword string) (httpResult HttpClientRequest) {
+func httpClientDoRequest(method string, uri string, clientTlsCerts *ClientTlsCerts, tlsInsecureSkipVerify bool, optsArr map[string]string, hdrsArr map[string][]string, ckyArr map[string]string, extraFlag uint16, postArr map[string][]string, upldLocalFilePath string, downloadLocalDirPath string, timeoutSec uint32, maxBytesRead uint64, maxRedirects uint8, authUsername string, authPassword string) (httpResult HttpClientRequest) {
 	//--
 	// optsArr is an internal parameter used for options ; never allow this parameter come from a public method, it needs to be controlled internally
 	// extraFlag is an internal, general purpose flag ; by now is used just for POST method ; extraFlag=0 (disallow @file post fields) ; extraFlag=1 (allow @file post fields)
@@ -842,7 +867,7 @@ func httpClientDoRequest(method string, uri string, tlsServerPEM string, tlsInse
 		DownloadLocalFileName: "",
 	}
 	//--
-	cliTlsCfg := TlsConfigClient(tlsInsecureSkipVerify, tlsServerPEM)
+	cliTlsCfg := TlsConfigClient(tlsInsecureSkipVerify, clientTlsCerts) // ok
 	//--
 	transport := http.Transport{
 		TLSClientConfig: &cliTlsCfg,
@@ -2809,7 +2834,7 @@ func httpStatusERR(w http.ResponseWriter, r *http.Request, code uint16, messageT
 //-----
 
 
-func getClientIdentSignature(r *http.Request) string {
+func GetClientIdentSignature(r *http.Request) string {
 	//--
 	signature := smart.GetHttpUserAgentFromRequest(r)
 	//--
@@ -2819,8 +2844,8 @@ func getClientIdentSignature(r *http.Request) string {
 	if(isOk != true) {
 		cliType = "Fake-Client"
 	} //end if
-	//--
-	return cliType + " // " + realClientIp + " :: " + signature // fix: do not use Proxy client IP here ... if using DNS load balancing + multiple load balancers with multiple backends switching the load balancer (aka reverse proxy) when browsing and changing between web pages will change this signature which will change the client_ident_private_key() and then may lead to user session expired ...
+	//-- sync with php ; {{{SYNC-CLIENT-VISITOR-SIGNATURE}}}
+	return cliType + " // " + smart.StrTrimWhitespaces(realClientIp) + " | " + smart.StrTrimWhitespaces(signature) // fix: do not use Proxy client IP here ... if using DNS load balancing + multiple load balancers with multiple backends switching the load balancer (aka reverse proxy) when browsing and changing between web pages will change this signature which will change the client_ident_private_key() and then may lead to user session expired ...
 	//--
 } //END FUNCTION
 
@@ -2830,7 +2855,7 @@ func GetClientIdentAppSafeSignature(r *http.Request) string { // used as base fo
 	ns, _ := smart.AppGetNamespace()
 	sk, _ := smart.AppGetSecurityKey()
 	//--
-	return getClientIdentSignature(r) + " [#] " + ns + "*" + smart.Base64ToBase64s(smart.Sh3a512B64(sk)) + "." // use a hash of security key to avoid expose by mistake !
+	return GetClientIdentSignature(r) + " [#] " + ns + "*" + smart.Base64ToBase64s(smart.Sh3a512B64(sk)) + "." // use a hash of security key to avoid expose by mistake !
 	//--
 } //END FUNCTION
 

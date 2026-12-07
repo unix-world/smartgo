@@ -1,6 +1,7 @@
+
 package jwt
 
-// added by unixman r.20250107
+// added by unixman r.20250107 # modified r.20260922
 
 import (
 	"errors"
@@ -42,7 +43,15 @@ func (m *SigningMethodEdx448) Alg() string {
 
 // Verify implements token verification for the SigningMethod.
 // For this verify method, key must be an edx448.PublicKey
-func (m *SigningMethodEdx448) Verify(signingString, signature string, key interface{}) error {
+func (m *SigningMethodEdx448) Verify(signingString string, signature string, key interface{}) error {
+	defer panicHandler() // by unixman
+
+	//-- unixman
+	if(key == nil) {
+		return errors.New("EdDSA Public Key is Null")
+	} //end if
+	//-- #
+
 	var err error
 	var edx448Key edx448.PublicKey
 	var ok bool
@@ -72,6 +81,14 @@ func (m *SigningMethodEdx448) Verify(signingString, signature string, key interf
 // Sign implements token signing for the SigningMethod.
 // For this signing method, key must be an edx448.PrivateKey
 func (m *SigningMethodEdx448) Sign(signingString string, key interface{}) (string, error) {
+	defer panicHandler() // by unixman
+
+	//-- unixman
+	if(key == nil) {
+		return "", errors.New("EdDSA Private Key is Null")
+	} //end if
+	//-- #
+
 	var edx448Key crypto.Signer
 	var ok bool
 
@@ -92,3 +109,4 @@ func (m *SigningMethodEdx448) Sign(signingString string, key interface{}) (strin
 	return EncodeSegment(sig), nil
 }
 
+// #end

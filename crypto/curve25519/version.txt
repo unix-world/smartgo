@@ -1,0 +1,4 @@
+v.20260916
+Go 1.26 or later
+
+golang.org/x/crypto v0.57.0

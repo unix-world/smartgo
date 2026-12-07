@@ -1,7 +1,7 @@
 
 // GO Lang :: SmartGo :: Smart.Go.Framework
 // (c) 2021-present, unix-world.org
-// r.20260915.2358 :: STABLE
+// r.20261207.2358 :: STABLE
 // [ ARCHIVERS / GZIP ]
 
 // REQUIRE: go 1.24 or later
@@ -112,7 +112,7 @@ func GzCompress(data []byte, level int, verifyCompressed bool) ([]byte, error) {
 	//--
 	defer PanicHandler() // req. by gz encode panic handler with malformed data
 	//--
-	if(data == nil) {
+	if(BytesEmpty(data)) {
 		return nil, NewError("Input Data is Empty")
 	} //end if
 	//--
@@ -137,8 +137,8 @@ func GzCompress(data []byte, level int, verifyCompressed bool) ([]byte, error) {
 		return nil, NewError("Compress Close Failed: " + errClose.Error())
 	} //end if
 	//--
-	byts := b.Bytes()
-	if(byts == nil) {
+	var byts []byte = b.Bytes()
+	if(BytesEmpty(byts)) {
 		return nil, NewError("Compressed Data is Empty")
 	} //end if
 	//--
@@ -147,7 +147,7 @@ func GzCompress(data []byte, level int, verifyCompressed bool) ([]byte, error) {
 		if(unarchErr != nil) {
 			return nil, NewError("Compressed Data Verification Failed: " + unarchErr.Error())
 		} //end if
-		if(unarchData == nil) {
+		if(BytesEmpty(unarchData)) {
 			return nil, NewError("Compressed Data Verification Failed, Empty")
 		} //end if
 		if(len(unarchData) != len(data)) {
@@ -172,7 +172,7 @@ func GzUncompress(data []byte) ([]byte, error) { // uncompress gzip compatible ;
 	//--
 	defer PanicHandler() // req. by gz decode panic handler with malformed data
 	//--
-	if(data == nil) {
+	if(BytesEmpty(data)) {
 		return nil, NewError("Input Data is Empty")
 	} //end if
 	//--
@@ -192,7 +192,7 @@ func GzUncompress(data []byte) ([]byte, error) { // uncompress gzip compatible ;
 		return nil, NewError("Uncompress Close Failed: " + errClose.Error())
 	} //end if
 	//--
-	if(byts == nil) {
+	if(BytesEmpty(byts)) {
 		return nil, NewError("Uncompressed Data is Empty")
 	} //end if
 	//--

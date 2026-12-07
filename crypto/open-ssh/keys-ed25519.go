@@ -6,7 +6,8 @@ import (
 	"errors"
 
 	"crypto"
-	"crypto/ed25519"
+
+	ed25519 "github.com/unix-world/smartgo/crypto/eddsa/ed25519"
 )
 
 const (

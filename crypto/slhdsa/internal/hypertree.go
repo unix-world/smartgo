@@ -1,6 +1,8 @@
 
 package internal
 
+// modified by unixman, r.20260918.2358
+
 import (
 	"crypto/subtle"
 )
@@ -70,7 +72,11 @@ func BytesToHTSignature(params ParamSet, buf []byte) (HTSignature, error) {
 	chunkLen := (uint32(params.Hp) + params.GetWOTSLen()) * n
 	start := uint32(0)
 	xmss := make([]XmssSignature, d)
-	for i := range d {
+	//-- unixman, make portable (gopher)
+//	for i := range d {
+	var i uint32 = 0
+	for i=0; i<d; i++ {
+	//-- #
 		stop := start + chunkLen
 		chunk := buf[start:stop]
 		x, err := BytesToXmssSignature(params, chunk)

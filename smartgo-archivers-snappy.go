@@ -1,7 +1,7 @@
 
 // GO Lang :: SmartGo :: Smart.Go.Framework
 // (c) 2021-present, unix-world.org
-// r.20260915.2358 :: STABLE
+// r.20261207.2358 :: STABLE
 // [ ARCHIVERS / SNAPPY ]
 
 // REQUIRE: go 1.24 or later
@@ -111,12 +111,12 @@ func SnappyCompress(data []byte, verifyCompressed bool) ([]byte, error) { // com
 	//--
 	defer PanicHandler()
 	//--
-	if(data == nil) {
+	if(BytesEmpty(data)) {
 		return nil, NewError("Input Data is Empty")
 	} //end if
 	//--
-	byts := snappy.Encode(nil, data)
-	if(byts == nil) {
+	var byts []byte = snappy.Encode(nil, data)
+	if(BytesEmpty(byts)) {
 		return nil, NewError("Compressed Data is Empty")
 	} //end if
 	//--
@@ -125,7 +125,7 @@ func SnappyCompress(data []byte, verifyCompressed bool) ([]byte, error) { // com
 		if(unarchErr != nil) {
 			return nil, NewError("Compressed Data Verification Failed: " + unarchErr.Error())
 		} //end if
-		if(unarchData == nil) {
+		if(BytesEmpty(unarchData)) {
 			return nil, NewError("Compressed Data Verification Failed, Empty")
 		} //end if
 		if(len(unarchData) != len(data)) {
@@ -150,7 +150,7 @@ func SnappyUncompress(data []byte) ([]byte, error) { // uncompress snappy ; file
 	//--
 	defer PanicHandler()
 	//--
-	if(data == nil) {
+	if(BytesEmpty(data)) {
 		return nil, NewError("Input Data is Empty")
 	} //end if
 	//--
@@ -158,7 +158,7 @@ func SnappyUncompress(data []byte) ([]byte, error) { // uncompress snappy ; file
 	if(err != nil) {
 		return nil, NewError("Uncompress Failed: " + err.Error())
 	} //end if
-	if(byts == nil) {
+	if(BytesEmpty(byts)) {
 		return nil, NewError("Uncompressed Data is Empty")
 	} //end if
 	//--

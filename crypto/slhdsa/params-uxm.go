@@ -1,7 +1,7 @@
 
 package slh_dsa
 
-// by unixman # r.20260915.2358
+// by unixman # r.20260918.2358
 // SHA-3, similar with SHA-2 but replaced the sha256/sha512 hash methods with sha3-256/sha3-512
 // (c) 2026-present unix-world.org
 
@@ -11,7 +11,6 @@ import (
 
 	"github.com/unix-world/smartgo/crypto/slhdsa/internal"
 )
-
 
 type ParamSetSha3Cat1 struct{}
 type ParamSetSha3Cat3 struct{}
@@ -221,8 +220,9 @@ func (x ParamSetSha3Cat5) F(pkseed []byte, adrs internal.Address, M1 []byte, out
 }
 
 
-func SlhDsaSha3_128s() internal.ParamSet {
+func SlhDsaSha3_128s() internal.ParamSet { // NIST Level 1
 	return internal.ParamSet{
+		Name: "SLH-DSA-SHA3-128-S", // unixman
 		Funcs: ParamSetSha3Cat1{},
 		N:     16,
 		H:     63,
@@ -235,8 +235,9 @@ func SlhDsaSha3_128s() internal.ParamSet {
 	}
 }
 
-func SlhDsaSha3_128f() internal.ParamSet {
+func SlhDsaSha3_128f() internal.ParamSet { // NIST Level 1
 	return internal.ParamSet{
+		Name: "SLH-DSA-SHA3-128-F", // unixman
 		Funcs: ParamSetSha3Cat1{},
 		N:     16,
 		H:     66,
@@ -250,8 +251,9 @@ func SlhDsaSha3_128f() internal.ParamSet {
 }
 
 
-func SlhDsaSha3_192s() internal.ParamSet {
+func SlhDsaSha3_192s() internal.ParamSet { // NIST Level 3
 	return internal.ParamSet{
+		Name: "SLH-DSA-SHA3-192-S", // unixman
 		Funcs: ParamSetSha3Cat3{},
 		N:     24,
 		H:     63,
@@ -264,8 +266,9 @@ func SlhDsaSha3_192s() internal.ParamSet {
 	}
 }
 
-func SlhDsaSha3_192f() internal.ParamSet {
+func SlhDsaSha3_192f() internal.ParamSet { // NIST Level 3
 	return internal.ParamSet{
+		Name: "SLH-DSA-SHA3-192-F", // unixman
 		Funcs: ParamSetSha3Cat3{},
 		N:     24,
 		H:     66,
@@ -279,8 +282,9 @@ func SlhDsaSha3_192f() internal.ParamSet {
 }
 
 
-func SlhDsaSha3_256s() internal.ParamSet {
+func SlhDsaSha3_256s() internal.ParamSet { // NIST Level 5
 	return internal.ParamSet{
+		Name: "SLH-DSA-SHA3-256-S", // unixman
 		Funcs: ParamSetSha3Cat5{},
 		N:     32,
 		H:     64,
@@ -293,8 +297,9 @@ func SlhDsaSha3_256s() internal.ParamSet {
 	}
 }
 
-func SlhDsaSha3_256f() internal.ParamSet {
+func SlhDsaSha3_256f() internal.ParamSet { // NIST Level 5
 	return internal.ParamSet{
+		Name: "SLH-DSA-SHA3-256-F", // unixman
 		Funcs: ParamSetSha3Cat5{},
 		N:     32,
 		H:     68,

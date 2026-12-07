@@ -1,7 +1,7 @@
 
 // GO Lang :: SmartGo :: Smart.Go.Framework
 // (c) 2021-present, unix-world.org
-// r.20260915.2358 :: STABLE
+// r.20261207.2358 :: STABLE
 // [ ARCHIVERS / ZSTD ]
 
 // REQUIRE: go 1.24 or later
@@ -25,7 +25,7 @@ func ZstdCompress(data []byte, concurrency int, level int, verifyCompressed bool
 	//--
 	defer PanicHandler()
 	//--
-	if(data == nil) {
+	if(BytesEmpty(data)) {
 		return nil, NewError("Input Data is Empty")
 	} //end if
 	//--
@@ -71,8 +71,8 @@ func ZstdCompress(data []byte, concurrency int, level int, verifyCompressed bool
 		return nil, NewError("Compress Close Failed: " + errClose.Error())
 	} //end if
 	//--
-	byts := buf.Bytes()
-	if(byts == nil) {
+	var byts []byte = buf.Bytes()
+	if(BytesEmpty(byts)) {
 		return nil, NewError("Compressed Data is Empty")
 	} //end if
 	//--
@@ -81,7 +81,7 @@ func ZstdCompress(data []byte, concurrency int, level int, verifyCompressed bool
 		if(unarchErr != nil) {
 			return nil, NewError("Compressed Data Verification Failed: " + unarchErr.Error())
 		} //end if
-		if(unarchData == nil) {
+		if(BytesEmpty(unarchData)) {
 			return nil, NewError("Compressed Data Verification Failed, Empty")
 		} //end if
 		if(len(unarchData) != len(data)) {
@@ -104,7 +104,7 @@ func ZstdUncompress(data []byte, concurrency int) ([]byte, error) { // uncompres
 	//--
 	defer PanicHandler()
 	//--
-	if(data == nil) {
+	if(BytesEmpty(data)) {
 		return nil, NewError("Input Data is Empty")
 	} //end if
 	//--
@@ -124,7 +124,7 @@ func ZstdUncompress(data []byte, concurrency int) ([]byte, error) { // uncompres
 		return nil, NewError("Uncompress Read Failed: " + errRd.Error())
 	} //end if
 	//--
-	if(byts == nil) {
+	if(BytesEmpty(byts)) {
 		return nil, NewError("Uncompress Data is Empty")
 	} //end if
 	//--

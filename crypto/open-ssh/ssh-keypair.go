@@ -13,13 +13,14 @@ import (
 	"crypto/aes"
 	"crypto/cipher"
 	"crypto/ecdsa"
-	"crypto/ed25519"
 	"crypto/elliptic"
 	"crypto/rand"
 	"crypto/rsa"
 
 	"encoding/binary"
 	"encoding/pem"
+
+	ed25519 "github.com/unix-world/smartgo/crypto/eddsa/ed25519"
 
 	bcrypt_pbkdf "github.com/unix-world/smartgo/crypto/bcrypt-pbkdf"
 )

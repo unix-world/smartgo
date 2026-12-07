@@ -1,4 +1,7 @@
+
 package jwt
+
+// modified by unixman r.20260922
 
 import (
 	"errors"
@@ -6,7 +9,7 @@ import (
 	"crypto"
 	crand "crypto/rand"
 
-	ed25519 "crypto/ed25519"
+	ed25519 "github.com/unix-world/smartgo/crypto/eddsa/ed25519"
 )
 
 var (
@@ -36,7 +39,15 @@ func (m *SigningMethodEd25519) Alg() string {
 
 // Verify implements token verification for the SigningMethod.
 // For this verify method, key must be an ed25519.PublicKey
-func (m *SigningMethodEd25519) Verify(signingString, signature string, key interface{}) error {
+func (m *SigningMethodEd25519) Verify(signingString string, signature string, key interface{}) error {
+	defer panicHandler() // by unixman
+
+	//-- unixman
+	if(key == nil) {
+		return errors.New("EdDSA Public Key is Null")
+	} //end if
+	//-- #
+
 	var err error
 	var ed25519Key ed25519.PublicKey
 	var ok bool
@@ -66,6 +77,14 @@ func (m *SigningMethodEd25519) Verify(signingString, signature string, key inter
 // Sign implements token signing for the SigningMethod.
 // For this signing method, key must be an ed25519.PrivateKey
 func (m *SigningMethodEd25519) Sign(signingString string, key interface{}) (string, error) {
+	defer panicHandler() // by unixman
+
+	//-- unixman
+	if(key == nil) {
+		return "", errors.New("EdDSA Private Key is Null")
+	} //end if
+	//-- #
+
 	var ed25519Key crypto.Signer
 	var ok bool
 
@@ -86,3 +105,4 @@ func (m *SigningMethodEd25519) Sign(signingString string, key interface{}) (stri
 	return EncodeSegment(sig), nil
 }
 
+// #end

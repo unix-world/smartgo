@@ -1,7 +1,7 @@
 
 // GO Lang :: SmartGo :: Smart.Go.Framework
 // (c) 2020-present unix-world.org
-// r.20260915.2358 :: STABLE
+// r.20261207.2358 :: STABLE
 // [ MAIL / SEND ]
 
 // REQUIRE: go 1.24 or later
@@ -1023,7 +1023,7 @@ func VerifyMimeMessageSignSeal(bytMsg []byte, hdr MimeHeader, senderEmail string
 	if(!okB64PubKey) {
 		return ms, NewError("Failed, Seal Parameters List is Incomplete, EcDSA B64 Public Key is Missing")
 	} //end if
-	b64PubKey = StrTrimWhitespaces(Base64NormalizeMultiLineData(b64PubKey))
+	b64PubKey = StrTrimWhitespaces(BaseNormalizeMultiLineData(b64PubKey))
 	if(b64PubKey == "") {
 		return ms, NewError("Failed, Seal Parameters List is Wrong, EcDSA B64 Public Key is Empty")
 	} //end if
@@ -1059,7 +1059,7 @@ func VerifyMimeMessageSignSeal(bytMsg []byte, hdr MimeHeader, senderEmail string
 	if(!okB64DkimSgn) {
 		return ms, NewError("Failed, Seal Parameters List is Incomplete, Base64s DKIM Data is Missing")
 	} //end if
-	strB64DkimSgn = StrTrimWhitespaces(Base64NormalizeMultiLineData(strB64DkimSgn))
+	strB64DkimSgn = StrTrimWhitespaces(BaseNormalizeMultiLineData(strB64DkimSgn))
 	if(strB64DkimSgn == "") {
 		return ms, NewError("Failed, Seal Parameters List is Wrong, Base64s DKIM Data is Empty")
 	} //end if
@@ -1071,7 +1071,7 @@ func VerifyMimeMessageSignSeal(bytMsg []byte, hdr MimeHeader, senderEmail string
 	if(!okB64Sgn) {
 		return ms, NewError("Failed, Seal Parameters List is Incomplete, Base64 Signature is Missing")
 	} //end if
-	strB64Sign = StrTrimWhitespaces(Base64NormalizeMultiLineData(strB64Sign))
+	strB64Sign = StrTrimWhitespaces(BaseNormalizeMultiLineData(strB64Sign))
 	if(strB64Sign == "") {
 		return ms, NewError("Failed, Seal Parameters List is Wrong, Base64 Signature is Empty")
 	} //end if
@@ -1088,7 +1088,7 @@ func VerifyMimeMessageSignSeal(bytMsg []byte, hdr MimeHeader, senderEmail string
 	if(lData == "") {
 		return ms, NewError("Failed, Seal Parameters List is Wrong, DataLength is Empty")
 	} //end if
-	if(!StrRegexMatch(REGEX_STR_IS_NUMERIC_UINTEGER, lData)) {
+	if(!IsInteger(lData, false)) { // UInt
 		return ms, NewError("Failed, Seal Parameters List is MisMatch, DataLength contains Invalid Characters")
 	} //end if
 	//--
@@ -1100,7 +1100,7 @@ func VerifyMimeMessageSignSeal(bytMsg []byte, hdr MimeHeader, senderEmail string
 	if(dTime == "") {
 		return ms, NewError("Failed, Seal Parameters List is Wrong, DateTime Stamp is Empty")
 	} //end if
-	if(!StrRegexMatch(REGEX_STR_IS_NUMERIC_UINTEGER, dTime)) {
+	if(!IsInteger(dTime, false)) { // UInt
 		return ms, NewError("Failed, Seal Parameters List is MisMatch, DateTime Stamp contains Invalid Characters")
 	} //end if
 	//--
@@ -1151,7 +1151,7 @@ func VerifyMimeMessageSignSeal(bytMsg []byte, hdr MimeHeader, senderEmail string
 	//--
 	var chainChecksum string = ""
 	if(eplg.Sha384B64 != "") {
-		chainChecksum = StrTrimWhitespaces(Base64NormalizeMultiLineData(eplg.Sha384B64))
+		chainChecksum = StrTrimWhitespaces(BaseNormalizeMultiLineData(eplg.Sha384B64))
 		if(chainChecksum != "") {
 			if(!StrRegexMatch(REGEX_SAFE_B64_STR, chainChecksum)) {
 				return ms, NewError("Failed, Chain Checksum B64 SHA-384 contains illegal characters")

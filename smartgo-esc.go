@@ -1,7 +1,7 @@
 
 // GO Lang :: SmartGo :: Smart.Go.Framework
 // (c) 2020-present unix-world.org
-// r.20260915.2358 :: STABLE
+// r.20261207.2358 :: STABLE
 // [ ESCAPERS ]
 
 // REQUIRE: go 1.24 or later
@@ -158,20 +158,41 @@ func EscapeJs(in string) string { // provides a Smart.Framework ~ EscapeJs
 //-----
 
 
-func EscapeCss(s string) string { // provides a Twig-compatible CSS escaper
-	//--
-	// The following characters have a special meaning in CSS, in sensitive contexts they have to be escaped:
-	// !, ", #, $, %, &, ', (, ), *, +, ,, -, ., /, :, ;, <, =, >, ?, @, [, \, ], ^, `, {, |, }, ~
-	// Compatible with javascript: MDN: CSS.escape(str)
-	//--
+func EscapeCss(s string) string { // provides a CSS escaper for CSS values
+	//-- r.20261008
 	if(s == "") {
 		return ""
 	} //end if
 	//--
+	allowed := []rune { // unixman
+		 32, // space
+		 33, // ! 		used for `!important`
+		 34, // " 		used in various expressions, ex: url("")
+		 35, // # 		used by hex colors
+		 37, // % 		used by dimensions percent
+		 39, // ' 		used to enclose values as url('')
+		 40, // ( 		used by various, ex: rgb(), rgba(), calc(), url(), filter()
+		 41, // ) 		used by various, ex: rgb(), rgba(), calc(), url(), filter()
+		 42, // * 		used for calc() expressions, ex: rotate(calc(1turn * exp(1))) or `bold smaller*`
+		 43, // + 		b64, also used for calc() expressions
+		 44, // , 		used for enums, ex: rgb(0, 0, 0)
+		 45, // - 		used for units as `-2px`, also used for calc() expressions
+		 46, // . 		used for units as `1.25rem`
+		 47, // / 		b64 ; also used for calc() expressions or color(display-p3 0.6 0.6 0 / 0.3)
+		 61, // = 		b64
+		 63, // ? 		ex: `function([argument]? [, argument]!)`
+		 91, // [ 		ex: `bold [ thin && 200 ]`
+		 93, // ] 		ex: `[ bold? smaller? ]!`
+		 95, // _ 		for image names
+		123, // { 		ex: `bold smaller{1,3}`
+		124, // | 		ex:` normal | big` or `'border-image-outset' || 'border-image-slice'`
+		125, // } 		ex: {min,max}
+	}
+	//--
 	out := bytes.Buffer{}
 	//--
 	for _, c := range s {
-		if((c >= 65 && c <= 90) || (c >= 97 && c <= 122) || (c >= 48 && c <= 57)) {
+		if(InListArr(c, allowed) || ((c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122))) {
 			out.WriteRune(c) // a-zA-Z0-9
 		} else {
 			fmt.Fprintf(&out, "\\%04X", c) // UTF-8

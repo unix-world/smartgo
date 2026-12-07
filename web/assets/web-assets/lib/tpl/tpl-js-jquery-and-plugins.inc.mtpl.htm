@@ -1,0 +1,77 @@
+<!-- JS-BASE jQuery :: r.20261020 (go) -->
+<script src="lib/js/jquery/jquery.js?[###RELEASE-HASH|url|html###]"></script><script>jQuery.ajaxSetup({ timeout: 0, cache: false });</script>
+[%%%IF:SEMAPHORE:&*<load:js-idle>;(1)%%%]
+<!-- JsIdle -->
+<script defer src="lib/js-app/jquery.idle.js?[###RELEASE-HASH|url|html###]"></script>
+[%%%ELSE:SEMAPHORE(1)%%%]
+<!-- JsIdle: skip -->
+[%%%/IF:SEMAPHORE(1)%%%]
+[%%%IF:SEMAPHORE:&*<load:js-stopwatch>;%%%]
+<!-- StopWatch -->
+<script src="lib/js-app/jquery.stopwatch.js?[###RELEASE-HASH|url|html###]"></script>
+[%%%ELSE:SEMAPHORE%%%]
+<!-- StopWatch: skip -->
+[%%%/IF:SEMAPHORE%%%]
+[%%%IF:SEMAPHORE:&*<load:js-sparkline>;%%%]
+<!-- SparkLine -->
+<script src="lib/js-app/jquery.sparkline.js?[###RELEASE-HASH|url|html###]"></script>
+[%%%ELSE:SEMAPHORE%%%]
+<!-- SparkLine: skip -->
+[%%%/IF:SEMAPHORE%%%]
+[%%%IF:SEMAPHORE:&*<load:js-media>;(1)%%%]
+<!-- JS-Media (jquery) -->
+<script src="lib/js/jquery/jquery.easing.js?[###RELEASE-HASH|url|html###]"></script>
+<link rel="stylesheet" type="text/css" href="lib/js/jquery/slimbox/css/slimbox.css?[###RELEASE-HASH|url|html###]" media="none" onload="if(media!='all'){media='all';}">
+<script defer src="lib/js/jquery/slimbox/slimbox.js?[###RELEASE-HASH|url|html###]"></script>
+<script defer src="lib/js/jquery/slimbox/slimbox_scanner.js?[###RELEASE-HASH|url|html###]"></script>
+<!-- # -->
+[%%%ELSE:SEMAPHORE(1)%%%]
+<!-- MediaJS: skip -->
+[%%%/IF:SEMAPHORE(1)%%%]
+<!-- JS-UI (jquery) -->
+[%%%IF:SEMAPHORE:&*<load:js-ui.tags>;%%%]
+<!-- UI Tags -->
+<link rel="stylesheet" type="text/css" href="lib/js-app/tags/jquery.tagedit.css?[###RELEASE-HASH|url|html###]">
+<script src="lib/js-app/tags/jquery.tagedit.js?[###RELEASE-HASH|url|html###]"></script>
+[%%%ELSE:SEMAPHORE%%%]
+<!-- No UI Tags -->
+[%%%/IF:SEMAPHORE%%%]
+[%%%IF:SEMAPHORE:&*<load:js-ui.form-helpers>;%%%]
+<!-- Form Helpers -->
+<!-- UI Single and Multi Select List -->
+<link rel="stylesheet" type="text/css" href="lib/js/jsselect/slimselect.css?[###RELEASE-HASH|url|html###]">
+<script src="lib/js/jsselect/slimselect.js?[###RELEASE-HASH|url|html###]"></script>
+[%%%ELSE:SEMAPHORE%%%]
+<!-- No Form Helpers -->
+[%%%/IF:SEMAPHORE%%%]
+[%%%IF:SEMAPHORE:&*<load:js-ui.tree>;%%%]
+<!-- UI Tree -->
+<script src="lib/js-app/tree/simpletree.js?[###RELEASE-HASH|url|html###]"></script>
+[%%%ELSE:SEMAPHORE%%%]
+<!-- No UI Tree -->
+[%%%/IF:SEMAPHORE%%%]
+[%%%IF:SEMAPHORE:&*<load:js-ui.slick-grid>;%%%]
+<!-- SimplePagination -->
+<link rel="stylesheet" type="text/css" href="lib/js-app/pager/jquery.simplePagination.css?[###RELEASE-HASH|url|html###]">
+<script src="lib/js-app/pager/jquery.simplePagination.js?[###RELEASE-HASH|url|html###]"></script>
+<!-- SlickGrid (Smart) -->
+<script src="lib/js-app/jquery.event.drag.js?[###RELEASE-HASH|url|html###]"></script>
+<script src="lib/js-app/jquery.event.drop.js?[###RELEASE-HASH|url|html###]"></script>
+<script src="lib/js-app/jquery.simulate.js?[###RELEASE-HASH|url|html###]"></script>
+<link rel="stylesheet" type="text/css" href="lib/js-app/slickgrid/slick.grid.css?[###RELEASE-HASH|url|html###]">
+<link rel="stylesheet" type="text/css" href="lib/js-app/slickgrid/slick.grid-fixes.css?[###RELEASE-HASH|url|html###]">
+<script src="lib/js-app/slickgrid/slick.grid.js?[###RELEASE-HASH|url|html###]"></script>
+<script src="lib/js-app/slickgrid/slick.editors.js?[###RELEASE-HASH|url|html###]"></script>
+<script src="lib/js-app/slickgrid/smart-grid.js?[###RELEASE-HASH|url|html###]"></script>
+[%%%ELSE:SEMAPHORE%%%]
+<!-- No SlickGrid -->
+[%%%/IF:SEMAPHORE%%%]
+[%%%IF:SEMAPHORE:&*<load:js-ui.interractions>;%%%]
+<!-- UI.Interractions -->
+<link rel="stylesheet" type="text/css" href="lib/js-app/ui-interractions/jquery.ui-interractions.css?[###RELEASE-HASH|url|html###]">
+<script src="lib/js-app/ui-interractions/jquery.ui-interractions.js?[###RELEASE-HASH|url|html###]"></script>
+<script src="lib/js-app/ui-interractions/jquery.ui-touch-punch.js?[###RELEASE-HASH|url|html###]"></script>
+[%%%ELSE:SEMAPHORE%%%]
+<!-- No UI.Interractions -->
+[%%%/IF:SEMAPHORE%%%]
+<!-- # -->

@@ -1,7 +1,7 @@
 
 // GO Lang :: SmartGo :: Smart.Go.Framework
 // (c) 2020-present unix-world.org
-// r.20260915.2358 :: STABLE
+// r.20261207.2358 :: STABLE
 // [ MIME (EMAIL MESSAGE) / DECODE ]
 
 // REQUIRE: go 1.24 or later
@@ -779,7 +779,7 @@ func decodeMimePart(part *multipart.Part) MimeDecodedPart {
 	//--
 	switch(decodedPart.Encoding) {
 		case "BASE64":
-			decodedPart.Content = Base64BytDecode(Base64BytNormalizeMultiLineData(partData)) // B64 data is chunked on multi-lines in emails, need normalication
+			decodedPart.Content = Base64BytDecode(BaseBytNormalizeMultiLineData(partData)) // B64 data is chunked on multi-lines in emails, need normalication
 			if(len(decodedPart.Content) > 0) {
 				decodedPart.Decoded = true
 			} else {

@@ -1,4 +1,4 @@
-<!-- Js Framework :: r.20260831 (go) -->
+<!-- Js Framework :: r.20261020 (go) -->
 <script>
 const smartJ$Options = {
 	BrowserUtils: {
@@ -13,27 +13,70 @@ const smartJ$Options = {
 	},
 };
 Object.freeze(smartJ$Options); // sec.
+Object.seal(smartJ$Options); // sec.
 window.smartJ$Options = smartJ$Options; // g-exp.
 </script>
 [%%%IF:SEMAPHORE:&*<use:sf-js-dev>;%%%]<!-- SF-JS (dev.src) -->
 <script src="lib/js/framework/src/core_utils.js?[###RELEASE-HASH|url|html###]"></script>
+<script src="lib/js/framework/src/math_utils.js?[###RELEASE-HASH|url|html###]"></script>
 <script src="lib/js/framework/src/date_utils.js?[###RELEASE-HASH|url|html###]"></script>
 <script src="lib/js/framework/src/crypt_utils.js?[###RELEASE-HASH|url|html###]"></script>
 <script src="lib/js/framework/src/arch_utils.js?[###RELEASE-HASH|url|html###]"></script>
+<script src="lib/js/framework/src/dom_utils.js?[###RELEASE-HASH|url|html###]"></script>
 <script src="lib/js/framework/src/ifmodalbox.js?[###RELEASE-HASH|url|html###]"></script>
-<script src="lib/js/framework/src/browser_check.js?[###RELEASE-HASH|url|html###]"></script>
 <script src="lib/js/framework/src/browser_utils.js?[###RELEASE-HASH|url|html###]"></script>
 <script src="lib/js/framework/src/ifmodalbox_scanner.js?[###RELEASE-HASH|url|html###]"></script>
 [%%%ELSE:SEMAPHORE%%%]
 <script src="lib/js/framework/smart-framework.pak.js?[###RELEASE-HASH|url|html###]"></script>
 [%%%/IF:SEMAPHORE%%%][%%%IF:DEBUG-MODE:==yes;%%%][%%%|N%%%]<script>smartJ$Browser.setFlag('DebugEnabled', true);</script>[%%%/IF:DEBUG-MODE%%%]
+[%%%IF:SEMAPHORE:&*<skip:js-alertable>;%%%]
+<!-- No Alertable -->
+[%%%ELSE:SEMAPHORE%%%]
+<link href="lib/js/framework/ui/alertable/alertable.css?[###RELEASE-HASH|url|html###]" rel="stylesheet" type="text/css"><script src="lib/js/framework/ui/alertable/alertable.js?[###RELEASE-HASH|url|html###]"></script>
+[%%%/IF:SEMAPHORE%%%]
+[%%%IF:SEMAPHORE:&*<skip:js-notify>;%%%]
+<!-- No Notify -->
+[%%%ELSE:SEMAPHORE%%%]
+<link href="lib/js/framework/ui/notify/notify.css?[###RELEASE-HASH|url|html###]" rel="stylesheet" type="text/css"><script src="lib/js/framework/ui/notify/notify.js?[###RELEASE-HASH|url|html###]"></script>
+[%%%/IF:SEMAPHORE%%%]
+[%%%IF:SEMAPHORE:&*<load:js-autocomplete>;%%%]
+<link href="lib/js/framework/ui/autocomplete/autocomplete.css?[###RELEASE-HASH|url|html###]" rel="stylesheet" type="text/css"><script src="lib/js/framework/ui/autocomplete/autocomplete.js?[###RELEASE-HASH|url|html###]"></script>
+[%%%ELSE:SEMAPHORE%%%]
+<!-- No Autocomplete -->
+[%%%/IF:SEMAPHORE%%%]
+[%%%IF:SEMAPHORE:&*<load:js-table>;%%%]
+<link href="lib/js/framework/ui/table/table.css?[###RELEASE-HASH|url|html###]" rel="stylesheet" type="text/css"><script src="lib/js/framework/ui/table/table.js?[###RELEASE-HASH|url|html###]"></script>
+[%%%ELSE:SEMAPHORE%%%]
+<!-- No JsTable -->
+[%%%/IF:SEMAPHORE%%%]
+[%%%IF:SEMAPHORE:&*<load:js-calendar>;%%%]
+<link href="lib/js/framework/ui/calendar/calendar.css?[###RELEASE-HASH|url|html###]" rel="stylesheet" type="text/css"><script src="lib/js/framework/ui/calendar/calendar.js?[###RELEASE-HASH|url|html###]"></script>
+[%%%ELSE:SEMAPHORE%%%]
+<!-- No JsCalendar -->
+[%%%/IF:SEMAPHORE%%%]
+[%%%IF:SEMAPHORE:&*<load:js-tabs>;%%%]
+<link href="lib/js/framework/ui/tabs/tabs.css?[###RELEASE-HASH|url|html###]" rel="stylesheet" type="text/css"><script src="lib/js/framework/ui/tabs/tabs.js?[###RELEASE-HASH|url|html###]"></script>
+[%%%ELSE:SEMAPHORE%%%]
+<!-- No JsTabs -->
+[%%%/IF:SEMAPHORE%%%]
 <script>
 (() => {
-	if(!smartJ$TestBrowser.checkCookies()) {
-		const errCokkies = 'NOTICE: Your browser does not support Cookies !';
+	const _Dom$ = smartJ$Dom;
+	const $ = _Dom$.$;
+	if(!_Dom$.cookiesEnabled()) {
+		const errCokkies = 'NOTICE: Your browser does not have Cookies support enabled !';
 		console.warn(errCokkies);
-		alert(errCokkies);
-	} //end if
+		try {
+			$(document).ready(() => {
+				$('body').append('<div id="sf--notify--cookies" style="position:fixed; top:5px; right:5px; z-index:2147483646; padding:10px; background:#ED2839; color:#FFFFFF; font-size:1rem; font-weight:normal; opacity:0.88;">' + $.escapeHtml(errCokkies) + '</div>');
+				setTimeout(() => {
+					$('div#sf--notify--cookies').hide();
+				}, 3750);
+			});
+		} catch(err) {
+			alert(errCokkies);
+		}
+	}
 })();
 </script>
 <!-- # -->

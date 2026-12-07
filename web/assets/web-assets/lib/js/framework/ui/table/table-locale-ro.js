@@ -1,0 +1,3 @@
+// JS-Script (UM): table-locale-ro.js @ 2026-12-07 17:26:32 +0000
+const smartJ$UiTableLangRO=new class{constructor(){"use strict";const a="smartJ$UiTableLangRO";const e="r.20261207";const t=this;const n=console;const s={language:"ro",navPrev:"Pagina Anterioar\u0103",navNext:"Pagina Urm\u0103toare",navCrrPage:"Pagina Curent\u0103",navTotalPages:"Total Pagini",noRecords:"Nu exist\u0103 Date",listRecords:"Rezultate Afi\u0219ate",totalRecords:"Total Rezultate"};Object.seal(t);Object.freeze(t);if(typeof smartJ$UiTable!=="undefined"){smartJ$UiTable.setTranslations(s)}else{n.warn(a,"Failed to Set Translations, smartJ$UiTable has not been loaded yet !")}}};window.smartJ$UiTableLangRO=smartJ$UiTableLangRO;
+// #END

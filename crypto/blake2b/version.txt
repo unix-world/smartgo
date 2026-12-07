@@ -1,4 +1,7 @@
-v.20250207
-Go 1.20 or later
+v.20260916
+Go 1.26 or later
 
-golang.org/x/crypto v0.33.0
+golang.org/x/crypto v0.57.0
+
+modified by unixman # r.20260920
+	* add VERSION to support force registration in SmartGo

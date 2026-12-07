@@ -1,6 +1,8 @@
 
 package internal
 
+// modified by unixman, r.20260918.2358
+
 import (
 	"slices"
 )
@@ -40,10 +42,18 @@ func ForsSign(params ParamSet, md, skseed, pkseed []byte, adrs Address) []byte {
 	a := uint32(params.A)
 	k := uint32(params.K)
 	indices := ToBase2b(md, a, k)
-	for i := range k {
+	//-- unixman, make portable (gopher)
+//	for i := range k {
+	var i uint32 = 0
+	for i=0; i<k; i++ {
+	//-- #
 		tmp := ForsSKGen(params, skseed, pkseed, adrs, (i<<a)+indices[i])
 		sigFors = append(sigFors, tmp...)
-		for j := range a {
+		//-- unixman, make portable (gopher)
+	//	for j := range a {
+		var j uint32 = 0
+		for j=0; j<a; j++ {
+		//-- #
 			s := (indices[i] >> j) ^ 1
 			auth := ForsNode(params, skseed, (i<<(a-j))+s, j, pkseed, adrs.Clone())
 			sigFors = append(sigFors, auth...)
@@ -61,7 +71,11 @@ func ForsPKFromSig(params ParamSet, sig, md, pkseed []byte, adrs Address) []byte
 	outlen := int(params.N)
 	indices := ToBase2b(md, a, k)
 	root := make([][]byte, k)
-	for i := range k {
+	//-- unixman, make portable (gopher)
+//	for i := range k {
+	var i uint32 = 0
+	for i=0; i<k; i++ {
+	//-- #
 		start := i * (a + 1) * n
 		end := (i*(a+1) + 1) * n
 		sk := sig[start:end]
@@ -73,7 +87,11 @@ func ForsPKFromSig(params ParamSet, sig, md, pkseed []byte, adrs Address) []byte
 		start = (i*(a+1) + 1) * n
 		end = (i + 1) * (a + 1) * n
 		auth := sig[start:end]
-		for j := range a {
+		//-- unixman, make portable (gopher)
+	//	for j := range a {
+		var j uint32 = 0
+		for j=0; j<a; j++ {
+		//-- #
 			// extract auth[j] from auth above
 			authstart := j * n
 			authend := authstart + n
@@ -86,7 +104,10 @@ func ForsPKFromSig(params ParamSet, sig, md, pkseed []byte, adrs Address) []byte
 			// We implement this in constant-time
 			mask := byte(-bit)
 			tmp := make([]byte, outlen*2)
-			for x := range outlen {
+			//-- unixman, make portable (gopher)
+		//	for x := range outlen {
+			for x:=0; x<outlen; x++ {
+			//-- #
 				d := authj[x] ^ node[x]
 				tmp[x] = node[x] ^ (d & mask)
 				tmp[x+outlen] = authj[x] ^ (d & mask)

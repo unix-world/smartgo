@@ -1,6 +1,8 @@
 
 package internal
 
+// modified by unixman, r.20260918.2358
+
 import (
 	"encoding/binary"
 	"hash"
@@ -32,7 +34,11 @@ func MGF1(seed []byte, length uint32, h hash.Hash) []byte {
 	counter := make([]byte, 4)
 
 	// For each required hash output
-	for i := range iterations {
+	//-- unixman, make portable (gopher)
+//	for i := range iterations {
+	var i uint32 = 0
+	for i=0; i<iterations; i++ {
+	//-- #
 		// Reset the hash for the next operation
 		h.Reset()
 

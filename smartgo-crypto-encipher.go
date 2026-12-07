@@ -1,7 +1,7 @@
 
 // GO Lang :: SmartGo :: Smart.Go.Framework
 // (c) 2020-present unix-world.org
-// r.20260915.2358 :: STABLE
+// r.20261207.2358 :: STABLE
 // [ CRYPTO / ENCIPHER ]
 
 // REQUIRE: go 1.24 or later
@@ -413,7 +413,7 @@ func SafePassHashBcrypt(plainPass string, cost uint8) (string, error) { // {{{SY
 		return "", NewError("Password Hash Failed with Errors: " + errHash.Error())
 	} //end if
 	//--
-	if((bHash == nil) || (len(bHash) != int(PASSWORD_BHASH_LENGTH))) { // bcrypt pass hash is 60 bytes, fixed
+	if(BytesEmpty(bHash) || (len(bHash) != int(PASSWORD_BHASH_LENGTH))) { // bcrypt pass hash is 60 bytes, fixed
 		return "", NewError("Password Hash Length is Invalid")
 	} //end if
 	//--
@@ -463,7 +463,7 @@ func Pbkdf2PreDerivedKey(key string) (string, error) {
 	b64 := Sh3a384B64(key) // 64 chars fixed length, B64
 	hex := Sh3a512(key + VERTICAL_TAB + Crc32bB36(key) + VERTICAL_TAB + DataRRot13(b64)) // 128 chars fixed length, HEX
 	bin := Hex2BytBin([]byte(hex))
-	if(bin == nil) {
+	if(BytesEmpty(bin)) {
 		return "", NewError(CurrentFunctionName() + " # Hash Hex2Bin Error")
 	} //end if
 	b92 := BaseEncode(bin, "b92")
@@ -814,7 +814,7 @@ func CipherEncryptCBC(algo string, str string, key string, iv string, tweak stri
 		return "", NewError("Invalid Hex Header")
 	} //end if
 	encrypted = BytTrimWhitespaces(BytSubstr(encrypted, bcipher.BlockSize()*2, 0)) // {{{FIX-GOLANG-CIPHER-1ST-NULL-BLOCK-HEADER}}}
-	if(encrypted == nil) { // must be some data after the first null header bytes
+	if(BytesEmpty(encrypted)) { // must be some data after the first null header bytes
 		return "", NewError("Empty Hex Body")
 	} //end if
 	//--

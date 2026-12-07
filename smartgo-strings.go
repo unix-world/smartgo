@@ -1,7 +1,7 @@
 
 // GO Lang :: SmartGo :: Smart.Go.Framework
 // (c) 2020-present unix-world.org
-// r.20260915.2358 :: STABLE
+// r.20261207.2358 :: STABLE
 // [ STRINGS ]
 
 // REQUIRE: go 1.24 or later
@@ -130,9 +130,6 @@ func Explode(delimiter string, text string) []string {
 
 func Implode(glue string, pieces []string) string {
 	//--
-	if(pieces == nil) {
-		return ""
-	} //end if
 	if(len(pieces) <= 0) {
 		return ""
 	} //end if
@@ -424,7 +421,6 @@ func StrNormalizeOnlySpaces(s string) string {
 	s = StrReplaceAll(s, VERTICAL_TAB,                " ")
 	s = StrReplaceAll(s, NULL_BYTE,                   " ")
 	s = StrReplaceAll(s, FORM_FEED,                   " ")
-	//--
 	s = StrReplaceAll(s, BACK_SPACE,                  " ")
 	s = StrReplaceAll(s, ASCII_BELL,                  " ")
 	//--
@@ -501,7 +497,7 @@ func StrTr(str string, replace map[string]string) string { // php2golang.com # f
 	//--
 	// IMPORTANT: use this *ONLY* if the replacements order does not matter ; golang have only UNORDERED MAPS ; {{{SYNC-GOLANG-UNORDERED-MAP}}}
 	//--
-	if((len(replace) <= 0) || (len(str) <= 0)) {
+	if((len(str) <= 0) || (len(replace) <= 0)) {
 		return str
 	} //end if
 	//--

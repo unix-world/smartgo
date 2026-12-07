@@ -1,7 +1,7 @@
 
 // GO Lang :: SmartGo :: Smart.Go.Framework
 // (c) 2020-present unix-world.org
-// r.20260915.2358 :: STABLE
+// r.20261207.2358 :: STABLE
 // [ CRYPTO / X509 ]
 
 // REQUIRE: go 1.24 or later
@@ -19,7 +19,7 @@ import (
 	crand "crypto/rand"
 	"crypto/tls"
 	"crypto/elliptic"
-	"crypto/ed25519"
+//	"crypto/ed25519"
 	"crypto/ecdsa"
 	"crypto/rsa"
 	"crypto/x509"
@@ -47,7 +47,7 @@ var (
 
 type X509SignatureAlgorithm = x509.SignatureAlgorithm
 const (
-	X509PureEd25519 		= x509.PureEd25519
+//	X509PureEd25519 		= x509.PureEd25519
 
 	X509EcdsaWithSha512 	= x509.ECDSAWithSHA512
 	X509EcdsaWithSha384 	= x509.ECDSAWithSHA384
@@ -292,7 +292,7 @@ func VerifySignedWithX509PublicKeyPEM(mode string, pemPubKey string, data []byte
 	//--
 	var ok bool = false
 	switch(mode) { // {{{SYNC-GO-X509-SIGN-VERIFY-MODES}}}
-		case "EdDSA": // PureEd25519
+	/*	case "EdDSA": // PureEd25519
 			//--
 			var eddsaPbKey ed25519.PublicKey
 			var okAssert bool
@@ -320,7 +320,7 @@ func VerifySignedWithX509PublicKeyPEM(mode string, pemPubKey string, data []byte
 			} //end if
 			ok = ed25519.Verify(eddsaPbKey, signHash, bSig)
 			//--
-			break
+			break */
 		case "EcDSA": // ECDSAWithSHA512 ; ECDSAWithSHA384 ; ECDSAWithSHA256
 			//--
 			var ecdsaPbKey *ecdsa.PublicKey
@@ -488,7 +488,7 @@ func SignWithX509PrivateKeyPEM(mode string, pemPrivKey string, passPrivKey strin
 	sig := SignX509Definition{} // Init the signature struct with R and S components
 	var ok bool = false
 	switch(mode) { // {{{SYNC-GO-X509-SIGN-VERIFY-MODES}}}
-		case "EdDSA": // PureEd25519
+	/*	case "EdDSA": // PureEd25519
 			//--
 			var eddsaPvKey ed25519.PrivateKey
 			var okAssert bool
@@ -523,7 +523,7 @@ func SignWithX509PrivateKeyPEM(mode string, pemPrivKey string, passPrivKey strin
 			//--
 			ok = true
 			//--
-			break
+			break */
 		case "EcDSA": // ECDSAWithSHA512 ; ECDSAWithSHA384 ; ECDSAWithSHA256
 			//--
 			var ecdsaPvKey *ecdsa.PrivateKey
@@ -985,7 +985,7 @@ func VerifyX509CertificatePEM(pemCertificate string, verifyOpts map[string]strin
 
 //-----
 
-
+/*
 func ParseX509PrivateEd25519Key(derBytes []byte) (typ string, prvEd25519 ed25519.PrivateKey, err error) {
 	//--
 	defer PanicHandler()
@@ -1011,7 +1011,7 @@ func ParseX509PrivateEd25519Key(derBytes []byte) (typ string, prvEd25519 ed25519
 	return typ, prvEd25519, err
 	//--
 } //END FUNCTION
-
+*/
 
 func ParseX509PrivateEcdsaKey(derBytes []byte) (typ string, prvEcdsa *ecdsa.PrivateKey, err error) {
 	//--
@@ -1075,7 +1075,7 @@ func ParseX509PrivateKey(derBytes []byte, fallback bool) (typ string, prv any, e
 		log.Println("[DEBUG]", CurrentFunctionName(), "Legacy Support Enabled:", ConvertBoolToStr(enableLegacySupport))
 	} //end if
 	//--
-	if((derBytes == nil) || (len(derBytes) <= 0)) {
+	if(BytesEmpty(derBytes)) {
 		return "", nil, NewError("X509 Private Key is Empty, cannot parse")
 	} //end if
 	//--
@@ -1105,7 +1105,7 @@ func ParseX509PrivateKey(derBytes []byte, fallback bool) (typ string, prv any, e
 
 //-----
 
-
+/*
 func ParseX509PublicEd25519Key(derBytes []byte) (typ string, pubEd25519 ed25519.PublicKey, err error) {
 	//--
 	defer PanicHandler()
@@ -1131,7 +1131,7 @@ func ParseX509PublicEd25519Key(derBytes []byte) (typ string, pubEd25519 ed25519.
 	return typ, pubEd25519, err
 	//--
 } //END FUNCTION
-
+*/
 
 func ParseX509PublicEcdsaKey(derBytes []byte) (typ string, pubEcdsa *ecdsa.PublicKey, err error) {
 	//--
@@ -1195,7 +1195,7 @@ func ParseX509PublicKey(derBytes []byte, fallback bool) (typ string, pub any, er
 		log.Println("[DEBUG]", CurrentFunctionName(), "Legacy Support Enabled:", ConvertBoolToStr(enableLegacySupport))
 	} //end if
 	//--
-	if((derBytes == nil) || (len(derBytes) <= 0)) {
+	if(BytesEmpty(derBytes)) {
 		return "", nil, NewError("X509 Public Key is Empty, cannot parse")
 	} //end if
 	//--
@@ -1339,7 +1339,7 @@ func ExtractX509PublicKeyFromPrivateKeyPEM(mode string, pemPrivKey string, passP
 	var mrslErr error = nil
 	var pubBytes []byte = nil
 	switch(mode) { // {{{SYNC-GO-X509-SIGN-VERIFY-MODES}}}
-		case "EdDSA": // PureEd25519
+	/*	case "EdDSA": // PureEd25519
 			//--
 			var eddsaPvKey ed25519.PrivateKey
 			var okAssert bool
@@ -1372,7 +1372,7 @@ func ExtractX509PublicKeyFromPrivateKeyPEM(mode string, pemPrivKey string, passP
 					return NewError("EdDSA PublicKey conversion Failed, unknown type: " + typKey), ""
 			} //end switch
 			//--
-			break
+			break */
 		case "EcDSA": // ECDSAWithSHA512 ; ECDSAWithSHA384 ; ECDSAWithSHA256
 			//--
 			var ecdsaPvKey *ecdsa.PrivateKey
@@ -1481,16 +1481,16 @@ func IsB64PublicKeyEqualWithPemPublicKey(b64PubKey string, pemPubKey string) boo
 		return false
 	} //end if
 	//--
-	b64PubKey = StrTrimWhitespaces(StrNormalizeLineEndings(Base64NormalizeMultiLineData(b64PubKey)))
+	b64PubKey = StrTrimWhitespaces(StrNormalizeLineEndings(BaseNormalizeMultiLineData(b64PubKey)))
 	if(b64PubKey == "") {
 		return false
 	} //end if
-	pemPubKey = StrTrimWhitespaces(StrNormalizeLineEndings(Base64NormalizeMultiLineData(pemPubKey)))
+	pemPubKey = StrTrimWhitespaces(StrNormalizeLineEndings(BaseNormalizeMultiLineData(pemPubKey)))
 	if(pemPubKey == "") {
 		return false
 	} //end if
 	b64PubKey = StrTrimWhitespaces(StrTrimWhitespaces(X509PemPublicKeyStartTag) + b64PubKey + StrTrimWhitespaces(X509PemPublicKeyEndTag))
-	b64PubKey = StrTrimWhitespaces(StrNormalizeLineEndings(Base64NormalizeMultiLineData(b64PubKey)))
+	b64PubKey = StrTrimWhitespaces(StrNormalizeLineEndings(BaseNormalizeMultiLineData(b64PubKey)))
 	if(b64PubKey == "") {
 		return false
 	} //end if
@@ -1552,19 +1552,14 @@ func Asn1DecodeX509PublicKeyPKIXB64(b64PublicKey string) (error, string) {
 		return NewError("Failed to parse Public Key, Trailing data after ASN.1 of PublicKey"), ""
 	} //end if
 	//-- #end
-	var b []byte = pki.PublicKey.Bytes
-	if(b == nil) {
+//	var b []byte = pki.PublicKey.Bytes // older method use in SmartGo X509
+	var b []byte = pki.PublicKey.RightAlign() // as used in go source X509
+	if(BytesEmpty(b)) {
 		return NewError("Failed to Convert the Public Key, Null"), ""
 	} //end if
-	if(len(b) <= 0) {
-		return NewError("Failed to Convert the Public Key, Empty"), ""
-	} //end if
 	b = BytTrimWhitespaces(Base64BytEncode(b))
-	if(b == nil) {
+	if(BytesEmpty(b)) {
 		return NewError("Failed to B64 Encode the Public Key, Null"), ""
-	} //end if
-	if(len(b) <= 0) {
-		return NewError("Failed to B64 Encode the Public Key, Empty"), ""
 	} //end if
 	//--
 	return nil, string(b)
@@ -1889,7 +1884,7 @@ func GenerateX509Certificate(certInfo CertX509Info, sigAlg x509.SignatureAlgorit
 	} //end if
 	//--
 	switch sigAlg {
-		case x509.PureEd25519: // Ed25519 (EdDSA)
+	/*	case x509.PureEd25519: // Ed25519 (EdDSA)
 			_, priv, err = ed25519.GenerateKey(crand.Reader)
 			if(err != nil) {
 				return nil, err
@@ -1906,7 +1901,7 @@ func GenerateX509Certificate(certInfo CertX509Info, sigAlg x509.SignatureAlgorit
 				default:
 					return nil, NewError("Invalid Issuer Algo")
 			} //end switch
-			break
+			break */
 		case x509.ECDSAWithSHA512: // EcDSA-SHA512
 			priv, err = ecdsa.GenerateKey(elliptic.P521(), crand.Reader)
 			if(err != nil) {
@@ -2081,7 +2076,7 @@ func GenerateX509Certificate(certInfo CertX509Info, sigAlg x509.SignatureAlgorit
 	} //end if
 	//--
 	switch priv.(type) {
-		case ed25519.PrivateKey:
+	/*	case ed25519.PrivateKey:
 			var theKey ed25519.PrivateKey
 			var okAssert bool
 			theKey, okAssert = priv.(ed25519.PrivateKey) // safe assert
@@ -2106,7 +2101,7 @@ func GenerateX509Certificate(certInfo CertX509Info, sigAlg x509.SignatureAlgorit
 				default:
 					return nil, NewError("Invalid Issuer PrivKey Algo")
 			} //end switch
-			break
+			break */
 		case *ecdsa.PrivateKey:
 			var theKey *ecdsa.PrivateKey
 			var okAssert bool
@@ -2169,8 +2164,8 @@ func GenerateX509Certificate(certInfo CertX509Info, sigAlg x509.SignatureAlgorit
 	if(err != nil) {
 		return nil, err
 	} //end if
-	if(len(derCert) <= 0) {
-		return nil, NewError("No CA Certificate created, probably due to wrong keys")
+	if(BytesEmpty(derCert)) {
+		return nil, NewError("No CA Certificate created, probably due to wrong keys, Null")
 	} //end if
 	//--
 	cert, errParseCertif := x509.ParseCertificate(derCert)

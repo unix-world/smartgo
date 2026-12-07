@@ -1,0 +1,5 @@
+github.com/cloudflare/circl v1.6.5 # upd.20260916
+
+go 1.25
+
+

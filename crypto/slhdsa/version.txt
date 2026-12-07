@@ -2,6 +2,6 @@ github.com/trailofbits/go-slh-dsa @head.20260915
 
 go 1.26
 
-includes improvements by unixman r.20260915
+includes modifications and improvements by unixman r.20260918
 	* added SHA3 methods, similar with existing SHA2 methods
-
+	* changed loop over range of int*/uint* to classic loop to make comptible with gopher

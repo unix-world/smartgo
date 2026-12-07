@@ -1,7 +1,7 @@
 
 // GO Lang :: SmartGo :: Smart.Go.Framework
 // (c) 2020-present unix-world.org
-// r.20260915.2358 :: STABLE
+// r.20261207.2358 :: STABLE
 // [ TPL (MARKERS-TPL TEMPLATING) ]
 
 // REQUIRE: go 1.24 or later
@@ -1518,7 +1518,8 @@ func markersTplProcessLoopSyntax(template string, arrobj map[string]string) stri
 								isLoopBlockERR = "LOOP var name `" + part_var + "` JSON Parse Error: `" + errL.Error() + "`"
 							} //end if
 							//--
-						} else if(arrL == nil) {
+					//	} else if(arrL == nil) {
+						} else if(len(arrL) <= 0) { // fix: if is Null or Empty, the same ...
 							//--
 							template = StrReplaceAll(template, part_orig, "") // array contains no elements, perhaps an empty array as: []
 							//--
@@ -1605,7 +1606,7 @@ func readTPLFile(mtplFile string, efs *embed.FS) (string, error) {
 		if(errRd != nil) {
 			return "", NewError("EFS: " + errRd.Error())
 		} //end if
-		if((bytTemplate == nil) || (len(bytTemplate) <= 0)) {
+		if(BytesEmpty(bytTemplate)) {
 			return "", NewError("EFS: TPL File is Unreadable or Empty")
 		} //end if
 		template = string(bytTemplate)

@@ -1,7 +1,7 @@
 
 // GO Lang :: SmartGo :: Smart.Go.Framework
 // (c) 2020-present unix-world.org
-// r.20260915.2358 :: STABLE
+// r.20261207.2358 :: STABLE
 // [ LOGGER ]
 
 // REQUIRE: go 1.24 or later
@@ -144,9 +144,9 @@ func (writer logWriterWithColors) Write(bMsg []byte) (int, error) {
 			theMsg = color.MagentaString(StrTrimWhitespaces(string(bMsg))) // for data preserve the string how it is, except trim ! ; brown
 		} else if((StrStartsWith(hdrMsg, "[ERROR]") == true) || (StrStartsWith(hdrMsg, "[ERR]") == true) || (StrStartsWith(hdrMsg, "[FAIL]") == true) || (StrStartsWith(hdrMsg, "[FAILED]") == true)) {
 			theMsg = color.RedString(theMsg)
-		} else if((StrStartsWith(hdrMsg, "[WARNING]") == true) || (StrStartsWith(hdrMsg, "[WARN]") == true) || (StrStartsWith(hdrMsg, "[EXCEPTION]") == true)) {
+		} else if((StrStartsWith(hdrMsg, "[WARNING]") == true) || (StrStartsWith(hdrMsg, "[WARN]") == true) || (StrStartsWith(hdrMsg, "[EXCEPTION]") == true) || (StrStartsWith(hdrMsg, "[BROKEN]") == true) || (StrStartsWith(hdrMsg, "[REJECTED]") == true)) {
 			theMsg = color.HiRedString(theMsg)
-		} else if((StrStartsWith(hdrMsg, "[OK]") == true) || (StrStartsWith(hdrMsg, "[DONE]") == true) || (StrStartsWith(hdrMsg, "[SUCCESS]") == true) || (StrStartsWith(hdrMsg, "[COMPLETED]") == true)) {
+		} else if((StrStartsWith(hdrMsg, "[OK]") == true) || (StrStartsWith(hdrMsg, "[DONE]") == true) || (StrStartsWith(hdrMsg, "[SUCCESS]") == true) || (StrStartsWith(hdrMsg, "[COMPLETED]") == true) || (StrStartsWith(hdrMsg, "[PASSED]") == true)) {
 			theMsg = color.HiGreenString(theMsg)
 		} else if(StrStartsWith(hdrMsg, "[LOG]") == true) {
 			theMsg = color.WhiteString(theMsg)
@@ -218,12 +218,12 @@ func (writer logWriterFile) Write(bMsg []byte) (int, error) {
 		if(logColoredOnConsole) {
 			colorMsg = color.RedString(colorMsg)
 		} //end if
-	} else if((StrStartsWith(hdrMsg, "[WARNING]") == true) || (StrStartsWith(hdrMsg, "[WARN]") == true) || (StrStartsWith(hdrMsg, "[EXCEPTION]") == true)) {
+	} else if((StrStartsWith(hdrMsg, "[WARNING]") == true) || (StrStartsWith(hdrMsg, "[WARN]") == true) || (StrStartsWith(hdrMsg, "[EXCEPTION]") == true) || (StrStartsWith(hdrMsg, "[BROKEN]") == true) || (StrStartsWith(hdrMsg, "[REJECTED]") == true)) {
 		theType = "warning"
 		if(logColoredOnConsole) {
 			colorMsg = color.HiRedString(colorMsg)
 		} //end if
-	} else if((StrStartsWith(hdrMsg, "[OK]") == true) || (StrStartsWith(hdrMsg, "[DONE]") == true) || (StrStartsWith(hdrMsg, "[SUCCESS]") == true) || (StrStartsWith(hdrMsg, "[COMPLETED]") == true)) {
+	} else if((StrStartsWith(hdrMsg, "[OK]") == true) || (StrStartsWith(hdrMsg, "[DONE]") == true) || (StrStartsWith(hdrMsg, "[SUCCESS]") == true) || (StrStartsWith(hdrMsg, "[COMPLETED]") == true) || (StrStartsWith(hdrMsg, "[PASSED]") == true)) {
 		theType = "ok"
 		if(logColoredOnConsole) {
 			colorMsg = color.HiGreenString(colorMsg)
@@ -370,12 +370,15 @@ func setLogLevelOutput(level string, output io.Writer) { // Example: setLogLevel
 		case "LOG":
 			// keep as is
 			break
+		case "PASSED": 		fallthrough
 		case "COMPLETED": 	fallthrough
 		case "DONE": 		fallthrough
 		case "SUCCESS": 	fallthrough
 		case "OK":
 			level = "OK" // remap to ok
 			break
+		case "REJECTED": 	fallthrough
+		case "BROKEN": 		fallthrough
 		case "EXCEPTION": 	fallthrough
 		case "WARN": 		fallthrough
 		case "WARNING":

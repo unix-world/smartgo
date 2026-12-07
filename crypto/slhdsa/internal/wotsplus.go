@@ -1,6 +1,8 @@
 
 package internal
 
+// modified by unixman, r.20260918.2358
+
 import (
 	"slices"
 )
@@ -36,7 +38,11 @@ func WotsPkGen(params ParamSet, skseed, pkseed []byte, adrs Address) []byte {
 	length := params.GetWOTSLen()
 	bytelen := int(params.N)
 	tmp := make([][]byte, length)
-	for i := range length {
+	//-- unixman, make portable (gopher)
+//	for i := range length {
+	var i uint32 = 0
+	for i=0; i<length; i++ {
+	//-- #
 		skADRS.SetChainAddress(i)
 		sk := params.Funcs.PRF(pkseed, skseed, skADRS, bytelen)
 		adrs.SetChainAddress(i)
@@ -60,7 +66,11 @@ func WotsSign(params ParamSet, M, skseed, pkseed []byte, adrs Address) [][]byte 
 	lgw := uint32(params.Lgw)
 	msg := ToBase2b(M, lgw, len1)
 	w := uint32(1 << lgw)
-	for i := range len1 {
+	//-- unixman, make portable (gopher)
+//	for i := range len1 {
+	var i uint32 = 0
+	for i=0; i<len1; i++ {
+	//-- #
 		csum += w - 1 - msg[i]
 	}
 	csum = csum << 4 // lg_w == 4 for all parameter sets
@@ -70,7 +80,11 @@ func WotsSign(params ParamSet, M, skseed, pkseed []byte, adrs Address) [][]byte 
 	skADRS.SetTypeAndClear(WOTS_PRF)
 	skADRS.SetKeyPairAddress(adrs.GetKeyPairAddress())
 	sig := make([][]byte, length)
-	for i := range length {
+	//-- unixman, make portable (gopher)
+//	for i := range length {
+	i = 0
+	for i=0; i<length; i++ {
+	//-- #
 		skADRS.SetChainAddress(i)
 		sk := params.Funcs.PRF(pkseed, skseed, skADRS, bytelen)
 		adrs.SetChainAddress(i)
@@ -91,14 +105,22 @@ func WotsPkFromSig(params ParamSet, sig [][]byte, M, pkseed []byte, adrs Address
 	lgw := uint32(params.Lgw)
 	msg := ToBase2b(M, lgw, len1)
 	w := uint32(1 << lgw)
-	for i := range len1 {
+	//-- unixman, make portable (gopher)
+//	for i := range len1 {
+	var i uint32 = 0
+	for i=0; i<len1; i++ {
+	//-- #
 		csum += w - 1 - msg[i]
 	}
 	csum = csum << 4 // lg_w == 4 for all parameter sets
 	n := uint8(((len2 * lgw) + 7) >> 3)
 	msg = append(msg, ToBase2b(ToByte(csum, n), lgw, len2)...)
 	tmp := make([][]byte, length)
-	for i := range length {
+	//-- unixman, make portable (gopher)
+//	for i := range length {
+	i = 0
+	for i=0; i<length; i++ {
+	//-- #
 		adrs.SetChainAddress(i)
 		tmp[i] = Chain(params, sig[i], msg[i], w-1-msg[i], pkseed, adrs)
 	}

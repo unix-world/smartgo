@@ -1,7 +1,7 @@
 
 // GO Lang :: SmartGo / Web Server / Auth :: Smart.Go.Framework
 // (c) 2020-present unix-world.org
-// r.20260829.2358 :: STABLE
+// r.20261015.2358 :: STABLE
 
 // Req: go 1.16 or later (embed.FS is N/A on Go 1.15 or lower)
 package websrv
@@ -102,7 +102,7 @@ var RouteHandlerAuthApi HttpHandlerFunc = func(r *http.Request, headPath string,
 	//--
 	switch(subRoute) { // must be as: `/auth` | `/auth/2fatotp` | `auth/jwt` ; `auth/jwt?expMinutes=2880`
 		case "": // OK: handle: `/auth`
-			if((!IsAjaxRequest(r)) && (RequestHaveQueryString(r))) { // dissalow query string, except ajax requests (ex: jQuery) which are appending a query string like `?12345` (timestamp) to the url get redirected with 302 before going to the route ...
+			if((!IsAjaxRequest(r)) && (RequestHaveQueryString(r))) { // dissalow query string, except ajax requests which are appending a query string like `?12345` (timestamp) to the url get redirected with 302 before going to the route ...
 				response.StatusCode = 302
 				response.ContentBody = GetCurrentBrowserPath(r) // for 3xx the content is the redirect URL
 				response.ContentFileName = "" // reset on 3xx
@@ -517,7 +517,7 @@ var RouteHandlerAuthApi HttpHandlerFunc = func(r *http.Request, headPath string,
 				bodyHtml += `<br>` + "\n"
 				bodyHtml += `<b>LifeTime&nbsp;(minutes):</b>&nbsp;<input type="number" placeholder="1234" id="mins" maxlength="6" title="Min: ` + smart.EscapeHtml(smart.ConvertInt64ToStr(JwtMinExpirationMinutes)) + ` ; Max: ` + smart.EscapeHtml(smart.ConvertInt64ToStr(JwtMaxExpirationMinutes)) + ` ; Default: ` + smart.EscapeHtml(smart.ConvertInt64ToStr(JwtDefaultExpirationMinutes)) + ` " class="ux-field" value="` + smart.ConvertInt64ToStr(expMinutes) + `" min="` + smart.ConvertInt64ToStr(JwtMinExpirationMinutes) + `" max="` + smart.ConvertInt64ToStr(JwtMaxExpirationMinutes) + `" autocomplete="off" style="width:100px; text-align:center;">` + "\n"
 				bodyHtml += `<b>IPAddresses&nbsp;(Ipv4/Ipv6):</b>&nbsp;<input type="text" id="ip" maxlength="255" placeholder="127.0.0.1, ::1" title="IP List separed by comma, or wildcard * for any IP" class="ux-field" value="` + ipAddress + `" autocomplete="off" style="width:200px; text-align:center;">` + "\n"
-				bodyHtml += `<button class="ux-button ux-button-regular" onclick="let mins = smartJ$Utils.format_number_int(jQuery('input#mins').val(), false); if((!mins) || (!smartJ$Utils.isFiniteNumber(mins)) || (mins <= 0)) { smartJ$Browser.GrowlNotificationAdd('Error', '&lt;h5&gt;Invalid or Non-Numeric Expression&lt;/h5&gt;', '', 3500, false, 'pink'); } else { let ipAddr = jQuery('input#ip').val(); setTimeout(() => { self.location = '` + smart.EscapeJs(bwPath) + `?expMinutes=' + smartJ$Utils.escape_url(mins) + '&ipAddress=' + smartJ$Utils.escape_url(ipAddr); }, 50); }"><i class="sfi sfi-lg sfi-key"></i>&nbsp; Generate New JWT Access Token</button>` + "\n"
+				bodyHtml += `<button class="ux-button ux-button-regular" onclick="let mins = smartJ$Utils.format_number_int(smartJ$Dom.$('input#mins').val(), false); if((!mins) || (!smartJ$Utils.isFiniteNumber(mins)) || (mins <= 0)) { smartJ$Browser.GrowlNotificationAdd('Error', '&lt;h5&gt;Invalid or Non-Numeric Expression&lt;/h5&gt;', '', 3500, false, 'pink'); } else { let ipAddr = smartJ$Dom.$('input#ip').val(); setTimeout(() => { self.location = '` + smart.EscapeJs(bwPath) + `?expMinutes=' + smartJ$Utils.escape_url(mins) + '&ipAddress=' + smartJ$Utils.escape_url(ipAddr); }, 50); }"><i class="sfi sfi-lg sfi-key"></i>&nbsp; Generate New JWT Access Token</button>` + "\n"
 				bodyHtml += `<hr>` + "\n"
 				bodyHtml += `<textarea id="area-secret" class="ux-field" style="min-width:700px; width:100%; height:50px; font-size:0.625rem !important; color:#CDCDCD !important;" readonly>` + smart.EscapeHtml(data.Token) + `</textarea>` + "\n"
 				bodyHtml += `<br>` + "\n"

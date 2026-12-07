@@ -9,17 +9,20 @@ import (
 	"fmt"
 
 	"strings"
+
 	"encoding/base64"
+	"encoding/asn1"
 
 	"net"
+
 	"crypto"
 	"crypto/x509"
 	"crypto/rsa"
-	"crypto/ed25519"
-	"crypto/ecdsa"
-	"crypto/elliptic"
-	"encoding/asn1"
 	"math/big"
+	"crypto/elliptic"
+	"crypto/ecdsa"
+
+	ed25519 "github.com/unix-world/smartgo/crypto/eddsa/ed25519"
 )
 
 type verifier interface {

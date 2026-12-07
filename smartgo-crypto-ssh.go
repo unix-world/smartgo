@@ -1,7 +1,7 @@
 
 // GO Lang :: SmartGo :: Smart.Go.Framework
 // (c) 2020-present unix-world.org
-// r.20260915.2358 :: STABLE
+// r.20261207.2358 :: STABLE
 // [ CRYPTO / SSH ]
 
 // REQUIRE: go 1.24 or later
@@ -13,8 +13,8 @@ import (
 
 	"crypto"
 	cryptorand "crypto/rand"
-	"crypto/ed25519"
 
+	ed25519 "github.com/unix-world/smartgo/crypto/eddsa/ed25519"
 	openssh "github.com/unix-world/smartgo/crypto/open-ssh"
 )
 

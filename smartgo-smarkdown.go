@@ -1,7 +1,7 @@
 
 // GO Lang :: SmartGo :: Smart.Go.Framework
 // (c) 2020-present unix-world.org
-// r.20260915.2358 :: STABLE
+// r.20261207.2358 :: STABLE
 // [ S-MARKDOWN ]
 
 // REQUIRE: go 1.24 or later
@@ -14,33 +14,26 @@ import (
 )
 
 const(
-	mkdwVersion string = "smart.markdown:parser@v.2.2.8-r.20260808"
+	mkdwVersion string = "smart.markdown:parser@v.2.2.8-r.20261015"
 )
 
 
 //-----
 
 
-func NewSMarkdown(sBreakEnabled bool, mediaExtraEnabled bool, sfiExtraEnabled bool, lazyLoadImgUnveil bool, lazyLoadImgDefault string, relativeUrlPrefix string) (*SMarkdownParser, error) {
+func NewSMarkdown(sBreakEnabled bool, mediaExtraEnabled bool, sfiExtraEnabled bool, lazyLoadImages bool, relativeUrlPrefix string) SMarkdownParser {
 	//--
 	defer PanicHandler()
 	//--
-	if(!lazyLoadImgUnveil) {
-		if(lazyLoadImgDefault != "") {
-			return nil, NewError("Lazy Load Default Image can be used just when Lazy Load Unveil is Enabled")
-		} //end if
-	} //end if
-	//--
-	md := &SMarkdownParser{
+	md := SMarkdownParser{
 		sBreakEnabled 		: sBreakEnabled,
 		mediaExtraEnabled 	: mediaExtraEnabled,
 		sfiExtraEnabled 	: sfiExtraEnabled,
-		lazyLoadImgUnveil 	: lazyLoadImgUnveil,
-		lazyLoadImgDefault 	: lazyLoadImgDefault,
+		lazyLoadImages 		: lazyLoadImages,
 		relativeUrlPrefix 	: relativeUrlPrefix,
 	}
 	//--
-	return md, nil
+	return md
 	//--
 } //END FUNCTION
 
@@ -53,8 +46,7 @@ type SMarkdownParser struct {
 	sBreakEnabled bool 			// if enabled will convert backslash \ into <br>
 	mediaExtraEnabled bool 		// if enabled can use: Video, Audio
 	sfiExtraEnabled bool 		// if enabled can use: SFI Iconic Font
-	lazyLoadImgUnveil bool 		// if enabled, will use lazyload:unveil ; otherwise will use loading:lazy
-	lazyLoadImgDefault string 	// just for lazyload:unveil ; if set can use a loader image ; SMART_MARKDOWN_LAZYLOAD_DEFAULT_IMG ; ex: "lib/framework/img/loading-bars.svg"
+	lazyLoadImages bool 		// if enabled, will use loading:lazy for images
 	relativeUrlPrefix string 	// relative url prefix ; ex: https://some.site/
 	//-- internal: parsing helpers
 	definitionData map[string]map[string]map[string]string
@@ -281,14 +273,9 @@ func (m *SMarkdownParser) prepareHTML(markup string) string {
 		infSfiEnabled = "S:1"
 	} //end if
 	//--
-	var infLazyUnveil string = "U:0"
-	if(m.lazyLoadImgUnveil) {
-		infLazyUnveil = "U:1"
-	} //end if
-	//--
-	var infLazyImgDef string = "I:0"
-	if(m.lazyLoadImgDefault != "") {
-		infLazyImgDef = "I:1"
+	var infLazyImages string = "L:0"
+	if(m.lazyLoadImages) {
+		infLazyImages = "L:1"
 	} //end if
 	//--
 	var infRelativeUrlPrefx string = "R:0"
@@ -303,7 +290,7 @@ func (m *SMarkdownParser) prepareHTML(markup string) string {
 		" " : "",
 	})
 	//--
-	var infSign string = infSBreaks + " " + infExtraMedia + " " + infSfiEnabled + " " + infLazyUnveil + " " + infLazyImgDef + " " + infRelativeUrlPrefx + " " + "T:" + infDTime
+	var infSign string = infSBreaks + " " + infExtraMedia + " " + infSfiEnabled + " " + infLazyImages + " " + infRelativeUrlPrefx + " " + "T:" + infDTime
 	//--
 	markup = StrReplaceAll(markup, "&BREAK;", `<br>`)
 	//--
@@ -922,7 +909,7 @@ func (m *SMarkdownParser) fixRenderCode(txt string) string {
 // unixman, extra Attributes ($ is replaced with a space for @atr=)
 // Examples:
 //		[link](http://unix-world.org) {L:.primary9 #link .Upper-Case @data-smart=open.modal$700$300}
-//		![alt text](https://www.gstatic.com/webp/gallery/1.sm.jpg "Logo Title Text 1") {I:@width=100 @style=box-shadow:$10px$10px$5px$#888888; %lazyload=unveil %alternate=https://www.gstatic.com/webp/gallery/1.sm.webp$image/webp}
+//		![alt text](https://www.gstatic.com/webp/gallery/1.sm.jpg "Logo Title Text 1") {I:@width=100 @style=box-shadow:$10px$10px$5px$#888888; %lazyload=img-lazy %alternate=https://www.gstatic.com/webp/gallery/1.sm.webp$image/webp}
 //		![Sample Video OGG](https://www.w3schools.com/html/mov_bbb.ogg){I: #video-1 %video=ogg @width=320 @height=176 @controls=none}
 //		![Sample Video Webm/MP4](https://www.w3schools.com/html/mov_bbb.webm$https://www.w3schools.com/html/mov_bbb.mp4){I: #video-2 %video=webm$mp4 @width=320 @height=176 @preload=none @poster=https://www.w3schools.com/images/w3html5.gif}
 //		![Sample Audio OGG/MP3](https://www.w3schools.com/html/horse.ogg$https://www.w3schools.com/html/horse.mp3){I: #audio-1 %audio=ogg$mpeg}
@@ -1692,7 +1679,7 @@ func (m *SMarkdownParser) renderHtmlMediaOnly(extractedMediaOnlyArr []string, li
 	valueLazyLoad, isSetLazyLoad := atts["lazyload"]
 	valueLoading, isSetLoading := atts["loading"]
 	if(isSetLazyLoad) {
-		if(m.lazyLoadImgUnveil) {
+		if(m.lazyLoadImages) {
 			valueLazyLoad = StrTrimWhitespaces(valueLazyLoad)
 			if(valueLazyLoad != "") {
 				classLazyLoad = valueLazyLoad
@@ -1771,18 +1758,16 @@ func (m *SMarkdownParser) renderHtmlMediaOnly(extractedMediaOnlyArr []string, li
 		//--
 	} //end if else
 	//--
+
 	if(useLazyLoad) {
-		if(m.lazyLoadImgDefault != "") {
-			src = StrTrimWhitespaces(m.lazyLoadImgDefault)
-		} else {
-		//	src = "" // fix below, avoid warnings from Tidy as image src is empty, instead use a blank svg
-			src = DATA_URL_SVG_IMAGE_PREFIX + EscapeUrl(SVG_BLANK_CODE)
-		} //end if
+	//	src = "" // fix below, avoid warnings from Tidy as image src is empty, instead use a blank svg
+		src = DATA_URL_SVG_IMAGE_PREFIX + EscapeUrl(SVG_BLANK_CODE)
 		dataSrc = mediaSrc
 	} else {
 		src = mediaSrc
 		dataSrc = ""
 	} //end if else
+
 	//--
 	var htmlAttrImgId string = ""
 	if((mediaId != "") && (alternateImgSrc == "")) {

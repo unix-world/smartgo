@@ -1,7 +1,8 @@
+
 package jwt
 
 // modified by unixman: use panic handler ; use jsonEncode
-// r.20250207.2358
+// r.20260922.2358
 
 import (
 	"fmt"
@@ -45,6 +46,8 @@ func NewNumericDate(t time.Time) *NumericDate {
 // newNumericDateFromSeconds creates a new *NumericDate out of a float64 representing a
 // UNIX epoch with the float fraction representing non-integer seconds.
 func newNumericDateFromSeconds(f float64) *NumericDate {
+	defer panicHandler() // by unixman
+
 	round, frac := math.Modf(f)
 	return NewNumericDate(time.Unix(int64(round), int64(frac*1e9)))
 }
@@ -52,6 +55,8 @@ func newNumericDateFromSeconds(f float64) *NumericDate {
 // MarshalJSON is an implementation of the json.RawMessage interface and serializes the UNIX epoch
 // represented in NumericDate to a byte array, using the precision specified in TimePrecision.
 func (date NumericDate) MarshalJSON() (b []byte, err error) {
+	defer panicHandler() // by unixman
+
 	var prec int
 	if TimePrecision < time.Second {
 		prec = int(math.Log10(float64(time.Second) / float64(TimePrecision)))
@@ -140,6 +145,8 @@ func (s *ClaimStrings) UnmarshalJSON(data []byte) (err error) {
 }
 
 func (s ClaimStrings) MarshalJSON() (b []byte, err error) {
+	defer panicHandler() // by unixman
+
 	// This handles a special case in the JWT RFC. If the string array, e.g. used by the "aud" field,
 	// only contains one element, it MAY be serialized as a single string. This may or may not be
 	// desired based on the ecosystem of other JWT library used, so we make it configurable by the
@@ -152,3 +159,5 @@ func (s ClaimStrings) MarshalJSON() (b []byte, err error) {
 //	return json.Marshal([]string(s))
 	return jsonEncode([]string(s)) // fix by unixman ; don't escape html, make JWT shorter
 }
+
+// #end

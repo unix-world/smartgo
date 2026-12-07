@@ -28,7 +28,8 @@ import (
 
 	"crypto/subtle"
 	"crypto/sha512"
-	"crypto/ed25519"
+
+	ed25519 "github.com/unix-world/smartgo/crypto/eddsa/ed25519"
 
 	bcrypt_pbkdf "github.com/unix-world/smartgo/crypto/bcrypt-pbkdf"
 )

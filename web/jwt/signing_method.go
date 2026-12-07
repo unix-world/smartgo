@@ -1,4 +1,7 @@
+
 package jwt
+
+// modified by unixman r.20260922
 
 import (
 	"sync"
@@ -17,6 +20,8 @@ type SigningMethod interface {
 // RegisterSigningMethod registers the "alg" name and a factory function for signing method.
 // This is typically done during init() in the method's implementation
 func RegisterSigningMethod(alg string, f func() SigningMethod) {
+	defer panicHandler() // by unixman
+
 	signingMethodLock.Lock()
 	defer signingMethodLock.Unlock()
 
@@ -25,6 +30,8 @@ func RegisterSigningMethod(alg string, f func() SigningMethod) {
 
 // GetSigningMethod retrieves a signing method from an "alg" string
 func GetSigningMethod(alg string) (method SigningMethod) {
+	defer panicHandler() // by unixman
+
 	signingMethodLock.RLock()
 	defer signingMethodLock.RUnlock()
 
@@ -36,6 +43,8 @@ func GetSigningMethod(alg string) (method SigningMethod) {
 
 // GetAlgorithms returns a list of registered "alg" names
 func GetAlgorithms() (algs []string) {
+	defer panicHandler() // by unixman
+
 	signingMethodLock.RLock()
 	defer signingMethodLock.RUnlock()
 
@@ -44,3 +53,5 @@ func GetAlgorithms() (algs []string) {
 	}
 	return
 }
+
+// #end

@@ -1,7 +1,7 @@
 
 // GO Lang :: SmartGo :: Smart.Go.Framework
 // (c) 2020-present unix-world.org
-// r.20260915.2358 :: STABLE
+// r.20261207.2358 :: STABLE
 // [ NUMBERS ]
 
 // REQUIRE: go 1.24 or later
@@ -9,6 +9,7 @@ package smartgo
 
 import (
 	"fmt"
+	"log"
 
 	"strconv"
 	"math"
@@ -16,11 +17,11 @@ import (
 )
 
 const (
-	REGEX_STR_IS_NUMERIC_UINTEGER  = `[0-9]+`
-	REGEX_STR_IS_NUMERIC_INTEGER   = `[0-9\-]+`
+	REGEX_STR_IS_NUMERIC_UINTEGER  = `^[0-9]+$`
+	REGEX_STR_IS_NUMERIC_INTEGER   = `^(\-)?[0-9]+$`
 
-	REGEX_STR_IS_NUMERIC_DEFAULT  = `[0-9\.\-]+`
-	REGEX_STR_IS_NUMERIC_EXTENDED = `[0-9\.\-, ]+` // includes decimal separators: , or space
+	REGEX_STR_IS_NUMERIC_DEFAULT  = `^(\-)?([0-9]+(\.[0-9]+)?)+$`
+	REGEX_STR_IS_NUMERIC_EXTENDED = `^(\-)?(([0-9, ]+(\.[0-9]+)?)+|([0-9 ]+(,[0-9]+)?)+)$` // includes decimal separator: , (and/or thousands separator: , space)
 )
 
 
@@ -376,7 +377,7 @@ func Float64StrToFixedDecimalsStr(s string, d uint8) string { // converts a floa
 	if(StrContains(s, ".") != true) {
 		s += "."
 	} //end if
-	arr := Explode(".", s)
+	arr := ExplodeWithLimit(".", s, 2)
 	if(len(arr) < 1) {
 		arr[0] = "0"
 	} //end if
@@ -397,13 +398,25 @@ func Float64StrToFixedDecimalsStr(s string, d uint8) string { // converts a floa
 func NumberFormat(strNum string, decimals uint8, decPoint string, thousandsSep string) string {
 	//--
 	// this method should be used just for display, it is not safe for arithmetics in combination with other Go methods, it uses Rounds Half Up as in PHP
+	// supports also numbers ending with percent %
 	//--
 	strNum = StrTrimWhitespaces(strNum)
 	if(strNum == "") {
 		strNum = "0"
 	} //end if
 	//--
-	var origDecimals uint8 = decimals
+	var originalStrNum = strNum
+	var isPercent bool = false
+	if(StrEndsWith(strNum, "%")) {
+		isPercent = true
+		strNum = StrSubstr(strNum, 0, len(strNum)-1) // remove the %, will be added back later
+	} //end if
+	//--
+	if(!IsNumeric(strNum, false)) {
+		log.Println("[WARNING]", CurrentFunctionName(), "Invalid Numeric Expression:", originalStrNum)
+		return originalStrNum // preserve non-numeric values as they are !
+	} //end if
+	//--
 	if(decimals < 1) {
 		decimals = 1
 	} else if(decimals > 8) {
@@ -424,20 +437,36 @@ func NumberFormat(strNum string, decimals uint8, decPoint string, thousandsSep s
 		thousandsSep = ""
 	} //end if
 	//--
+	switch(thousandsSep) { // {{{SYNC-ALLOWED-THOUSANDS-SEPARATORS}}}
+		case ",": fallthrough
+		case " ": fallthrough
+		case "":
+			break
+		case ".":
+			if(decPoint != ",") {
+				thousandsSep = ""
+			} //end if
+			break
+		default:
+			thousandsSep = ""
+	} //end switch
+	//--
 	ss := Float64StrToFixedDecimalsStr(strNum, decimals) // PHP Compatible, HalfUp    1.005 = 1.01 ; {{{SYNC-ROUND-HALF-UP-AS-PHP}}}
 	//--
+	if(StrContains(ss, ".") != true) {
+		ss += "."
+	} //end if
+	arr := ExplodeWithLimit(".", ss, 2)
+	if(len(arr) < 1) {
+		arr[0] = "0"
+	} //end if
+	if(len(arr) < 2) {
+		arr[1] = ""
+	} //end if
+	//--
+	var realDecimals int = len(StrTrimRight(arr[1], "0"))
+	//--
 	if(thousandsSep != "") {
-		//--
-		if(StrContains(ss, ".") != true) {
-			ss += "."
-		} //end if
-		arr := Explode(".", ss)
-		if(len(arr) < 1) {
-			arr[0] = "0"
-		} //end if
-		if(len(arr) < 2) {
-			arr[1] = ""
-		} //end if
 		//--
 		var rvs string = StrRev(arr[0])
 		var nst string = ""
@@ -451,13 +480,19 @@ func NumberFormat(strNum string, decimals uint8, decPoint string, thousandsSep s
 		nst = StrTrimRight(nst, thousandsSep)
 		arr[0] = StrRev(nst)
 		//--
-		if(origDecimals <= 0) {
+	} //end if
+	//--
+	if(realDecimals <= 0) {
+		if((isPercent) || ((thousandsSep != ",") && (thousandsSep != "."))) { // if thousands separator is comma or dot, keep decimals to avoid confusions
 			arr[1] = ""
 		} //end if
-		//--
-		ss = Implode(".", arr)
-		ss = StrTrimRight(ss, ".")
-		//--
+	} //end if
+	//--
+	ss = Implode(decPoint, arr)
+	ss = StrTrimRight(ss, decPoint)
+	//--
+	if(isPercent) {
+		ss += "%"
 	} //end if
 	//--
 	return ss

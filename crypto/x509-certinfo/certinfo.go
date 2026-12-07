@@ -1,12 +1,12 @@
 
-// r.20260110.0207
+// r.20260922.0207
 // modified by unixman
 
 package certinfo
 
 import (
 	"bytes"
-	"crypto/ed25519"
+//	"crypto/ed25519"
 	"crypto/ecdsa"
 	"crypto/rsa"
 	"crypto/dsa"
@@ -194,7 +194,8 @@ func printSubjectInformation(subj *pkix.Name, pkAlgo x509.PublicKeyAlgorithm, pk
 			} else {
 				return errors.New("certinfo: Expected ecdsa.PublicKey for type x509.ECDSA")
 			}
-		case x509.Ed25519: // unixman
+		// TODO ... when go supports as stable the MLDSA, add also here !
+	/*	case x509.Ed25519: // unixman # support for ed25519 was disabled in SmartGo X509, so disable also here
 			buf.WriteString(fmt.Sprintf("EdDSA\n"))
 			if eddsaKey, ok := pk.(ed25519.PublicKey); ok {
 				buf.WriteString(fmt.Sprintf("%16sEd25519 Public-Key: (%d bit)\n", "", len(eddsaKey)))
@@ -202,8 +203,7 @@ func printSubjectInformation(subj *pkix.Name, pkAlgo x509.PublicKeyAlgorithm, pk
 				buf.WriteString(fmt.Sprintf("%16sCurve: %s\n", "", "Edwards25519"))
 			} else {
 				return errors.New("certinfo: Expected ecdsa.PublicKey for type x509.Ed25519")
-			}
-
+			} */
 		default:
 			return errors.New("certinfo: Unknown public key type: " + pkAlgo.String())
 	}

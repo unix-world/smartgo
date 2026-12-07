@@ -4,6 +4,8 @@
 
 package sha3
 
+// r.20260920
+
 // spongeDirection indicates the direction bytes are flowing through the sponge.
 type spongeDirection int
 
@@ -20,9 +22,11 @@ const (
 	maxRate = 168
 )
 
+
 func (d *State) buf() []byte {
 	return d.storage.asBytes()[d.bufo:d.bufe]
 }
+
 
 type State struct {
 	// Generic sponge components.
@@ -54,11 +58,14 @@ type State struct {
 	turbo     bool            // Whether we're using 12 rounds instead of 24
 }
 
+
 // BlockSize returns the rate of sponge underlying this hash function.
 func (d *State) BlockSize() int { return d.rate }
 
+
 // Size returns the output size of the hash function in bytes.
 func (d *State) Size() int { return d.outputLen }
+
 
 // Reset clears the internal state by zeroing the sponge state and
 // the byte buffer, and setting Sponge.state to absorbing.
@@ -72,10 +79,12 @@ func (d *State) Reset() {
 	d.bufe = 0
 }
 
+
 func (d *State) clone() *State {
 	ret := *d
 	return &ret
 }
+
 
 // permute applies the KeccakF-1600 permutation. It handles
 // any input-output buffering.
@@ -97,6 +106,7 @@ func (d *State) permute() {
 		copyOut(d, d.buf())
 	}
 }
+
 
 // pads appends the domain separation bits in dsbyte, applies
 // the multi-bitrate 10..1 padding rule, and permutes the state.
@@ -122,6 +132,7 @@ func (d *State) padAndPermute(dsbyte byte) {
 	d.bufe = d.rate
 	copyOut(d, buf)
 }
+
 
 // Write absorbs more data into the hash's state. It produces an error
 // if more data is written to the ShakeHash after writing
@@ -159,6 +170,7 @@ func (d *State) Write(p []byte) (written int, err error) {
 	return written, nil
 }
 
+
 // Read squeezes an arbitrary number of bytes from the sponge.
 func (d *State) Read(out []byte) (n int, err error) {
 	// If we're still absorbing, pad and apply the permutation.
@@ -184,6 +196,7 @@ func (d *State) Read(out []byte) (n int, err error) {
 	return
 }
 
+
 // Sum applies padding to the hash state and then squeezes out the desired
 // number of output bytes.
 func (d *State) Sum(in []byte) []byte {
@@ -195,6 +208,10 @@ func (d *State) Sum(in []byte) []byte {
 	return append(in, hash...)
 }
 
+
 func (d *State) IsAbsorbing() bool {
 	return d.state == spongeAbsorbing
 }
+
+
+// #end

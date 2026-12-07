@@ -1,7 +1,7 @@
 
 // SmartGo Web OAuth2 :: Client API
 // (c) 2026-present unix-world.org
-// v.20260817.2358
+// v.20261015.2358
 // license: BSD
 
 package oauth2cli
@@ -9,8 +9,6 @@ package oauth2cli
 import (
 	"fmt"
 	"log"
-
-//	"net/http"
 
 	smart 			"github.com/unix-world/smartgo"
 	smarthttputils 	"github.com/unix-world/smartgo/web/httputils"
@@ -70,7 +68,7 @@ type oauth2Record struct { // OAuth2 Output
 }
 
 
-func GetTokensFromServer(grantRefresh bool, data map[string]string, timeout uint32, allowRedirects bool, authUser string, authPass string) oauth2Record {
+func GetTokensFromServer(grantRefresh bool, data map[string]string, timeout uint32, allowRedirects bool, clientTlsCerts *smarthttputils.ClientTlsCerts, authUser string, authPass string) oauth2Record {
 	//--
 	o2Rec := oauth2Record{}
 	//--
@@ -296,7 +294,7 @@ func GetTokensFromServer(grantRefresh bool, data map[string]string, timeout uint
 	//--
 	httpResult := smarthttputils.HttpClientDoRequestPOST(
 		urlStr,
-		"", // tlsServerPEM
+		clientTlsCerts,
 		tlsInsecureSkipVerify,
 		hdrsArr,
 		ckyArr,

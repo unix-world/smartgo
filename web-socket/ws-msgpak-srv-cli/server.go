@@ -1,7 +1,7 @@
 
 // GO Lang :: SmartGo / WebSocket Message Pack - Server :: Smart.Go.Framework
 // (c) 2020-present unix-world.org
-// r.20260829.2358 :: STABLE
+// r.20261012.2358 :: STABLE
 
 // Req: go 1.16 or later (embed.FS is N/A on Go 1.15 or lower)
 package websocketsrvclimsgpak
@@ -90,12 +90,15 @@ func MsgPakSetServerTaskCmd(cmd string, data string, timeoutSec uint32, tlsMode 
 	uri += ":" + smart.ConvertUInt16ToStr(httpPort)
 	uri += "/msgsend"
 	//--
+	cliCerts := smarthttputils.ClientTlsCerts {
+		ServerPem: tlsServerCerts,
+	}
 	var postArr map[string][]string = map[string][]string{
 		"cmd": { cmd },
 		"data": { data },
 	}
 	const allowPostFiles bool = false
-	httpResult := smarthttputils.HttpClientDoRequestPOST(uri, tlsServerCerts, tlsInsecureSkipVerify, nil, nil, allowPostFiles, postArr, timeoutSec, smarthttputils.HTTP_CLI_DEF_BODY_READ_SIZE, 0, authUsername, authPassword)
+	httpResult := smarthttputils.HttpClientDoRequestPOST(uri, &cliCerts, tlsInsecureSkipVerify, nil, nil, allowPostFiles, postArr, timeoutSec, smarthttputils.HTTP_CLI_DEF_BODY_READ_SIZE, 0, authUsername, authPassword)
 	//--
 	if(httpResult.Errors != "") {
 		return "SET Error # " + httpResult.Errors

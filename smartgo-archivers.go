@@ -1,7 +1,7 @@
 
 // GO Lang :: SmartGo :: Smart.Go.Framework
 // (c) 2020-present unix-world.org
-// r.20260915.2358 :: STABLE
+// r.20261207.2358 :: STABLE
 // [ ARCHIVERS ]
 
 // REQUIRE: go 1.24 or later
@@ -54,7 +54,7 @@ func DataArchive(str string, verifyCompressed bool) (string, error) { // compres
 	if(errZlCompress != nil) {
 		return "", NewError("ZLib Deflated Data Failed: " + errZlCompress.Error())
 	} //end if
-	if(zlCompressed == nil) {
+	if(BytesEmpty(zlCompressed)) {
 		return "", NewError("ZLib Deflated Data is Null")
 	} //end if
 	var arch string = string(zlCompressed)
@@ -203,7 +203,7 @@ func DataUnarchive(str string) (string, error) { // uncompress smart data archiv
 	if(errZlUncompress != nil) {
 		return "", NewError("Package Version: `" + ConvertUInt8ToStr(versionDetected) + "` ZLib Inflated Data Failed: " + errZlUncompress.Error())
 	} //end if
-	if(zlUncompressed == nil) {
+	if(BytesEmpty(zlUncompressed)) {
 		return "", NewError("Package Version: `" + ConvertUInt8ToStr(versionDetected) + "` ZLib Inflated Data is Null")
 	} //end if
 	arr[0] = string(zlUncompressed)
@@ -282,7 +282,7 @@ func ZlibCompress(data []byte, level int, verifyCompressed bool) ([]byte, error)
 	//--
 	defer PanicHandler() // req. by gz deflate panic handler with malformed data
 	//--
-	if(data == nil) {
+	if(BytesEmpty(data)) {
 		return nil, NewError("Input Data is Empty")
 	} //end if
 	//--
@@ -307,8 +307,8 @@ func ZlibCompress(data []byte, level int, verifyCompressed bool) ([]byte, error)
 		return nil, NewError("Compressed Close Failed: " + errClose.Error())
 	} //end if
 	//--
-	byts := b.Bytes()
-	if(byts == nil) {
+	var byts []byte = b.Bytes()
+	if(BytesEmpty(byts)) {
 		return nil, NewError("Compressed Data is Empty")
 	} //end if
 	//--
@@ -317,7 +317,7 @@ func ZlibCompress(data []byte, level int, verifyCompressed bool) ([]byte, error)
 		if(unarchErr != nil) {
 			return nil, NewError("Compressed Data Verification Failed: " + unarchErr.Error())
 		} //end if
-		if(unarchData == nil) {
+		if(BytesEmpty(unarchData)) {
 			return nil, NewError("Compressed Data Verification Failed, Empty")
 		} //end if
 		if(len(unarchData) != len(data)) {
@@ -342,7 +342,7 @@ func ZlibUncompress(data []byte) ([]byte, error) { // uncompress zlib ; file ext
 	//--
 	defer PanicHandler() // req. by gz inflate panic handler with malformed data
 	//--
-	if(data == nil) {
+	if(BytesEmpty(data)) {
 		return nil, NewError("Input Data is Empty")
 	} //end if
 	//--
@@ -359,22 +359,13 @@ func ZlibUncompress(data []byte) ([]byte, error) { // uncompress zlib ; file ext
 		return nil, NewError("Uncompress Close Failed: " + errClose.Error())
 	} //end if
 	//--
-	if(byts == nil) {
+	if(BytesEmpty(byts)) {
 		return nil, NewError("Uncompressed Data is Empty")
 	} //end if
 	//--
 	return byts, nil
 	//--
 } //END FUNCTION
-
-
-
-
-
-//-----
-
-
-
 
 
 //-----

@@ -1,7 +1,7 @@
 
 // GO Lang :: SmartGo / Web Server / Routing-Defaults :: Smart.Go.Framework
 // (c) 2020-present unix-world.org
-// r.20260829.2358 :: STABLE
+// r.20261015.2358 :: STABLE
 
 // Req: go 1.16 or later (embed.FS is N/A on Go 1.15 or lower)
 package websrv
@@ -121,8 +121,8 @@ var RouteHandlerInfoPage HttpHandlerFunc = func(r *http.Request, headPath string
 	if(proxyRealClientIp != "") {
 		proxyRealIpStatus = "Proxy:" + proxyRealClientIp
 	} //end if
-	signature := smart.GetHttpUserAgentFromRequest(r)
-	bw, cls, os, mb := smart.GetUserAgentBrowserClassOs(signature)
+	signature := GetHttpUserAgentFromRequest(r)
+	bw, cls, os, mb := GetUserAgentBrowserClassOs(r)
 	var isMobile string = "no"
 	if(mb == true) {
 		isMobile = "yes"

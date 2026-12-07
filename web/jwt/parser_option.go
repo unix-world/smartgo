@@ -1,4 +1,7 @@
+
 package jwt
+
+// r.20260922
 
 // ParserOption is used to implement functional-style options that modify the behavior of the parser. To add
 // new options, just create a function (ideally beginning with With or Without) that returns an anonymous function that
@@ -27,3 +30,5 @@ func WithoutClaimsValidation() ParserOption {
 		p.SkipClaimsValidation = true
 	}
 }
+
+// #end

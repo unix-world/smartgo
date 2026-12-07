@@ -24,6 +24,7 @@
 //   - RFC-8032: https://rfc-editor.org/rfc/rfc8032.txt
 //   - Ed25519: https://ed25519.cr.yp.to/
 //   - EdDSA: High-speed high-security signatures. https://doi.org/10.1007/s13389-012-0027-1
+
 package edx25519
 
 // modified by unixman r.20260216: use sha3-512 instead of sha512
@@ -42,7 +43,7 @@ import (
 //	"crypto/sha512"
 	"github.com/unix-world/smartgo/crypto/sha3"
 
-	"github.com/unix-world/smartgo/crypto/eddsa/internal/sign"
+	"github.com/unix-world/smartgo/crypto/sign"
 )
 
 const (
@@ -366,8 +367,8 @@ func verify(public PublicKey, message, signature, ctx []byte, preHash bool) bool
 // namely Ed25519 (or pure EdDSA), Ed25519Ph, and Ed25519Ctx.
 // The opts.HashFunc() must return zero to specify either Edx25519 or Edx25519Ctx
 // variant. This can be achieved by passing crypto.Hash(0) as the value for opts.
-// The opts.HashFunc() must return SHA512 to specify the Edx25519Ph variant.
-// This can be achieved by passing crypto.SHA512 as the value for opts.
+// The opts.HashFunc() must return SHA3-512 to specify the Edx25519Ph variant.
+// This can be achieved by passing crypto.SHA3-512 (replaced from crypto.SHA512) as the value for opts.
 // Use a SignerOptions struct to pass a context string for signing.
 func VerifyAny(public PublicKey, message, signature []byte, opts crypto.SignerOpts) bool {
 	var ctx string

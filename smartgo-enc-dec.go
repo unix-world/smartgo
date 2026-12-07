@@ -1,7 +1,7 @@
 
 // GO Lang :: SmartGo :: Smart.Go.Framework
 // (c) 2020-present unix-world.org
-// r.20260915.2358 :: STABLE
+// r.20261207.2358 :: STABLE
 // [ ENCODERS / DECODERS ]
 
 // REQUIRE: go 1.24 or later
@@ -35,103 +35,13 @@ const (
 //-----
 
 
-func BaseEncode(data []byte, toBase string) string {
+func BaseBytNormalizeMultiLineData(data []byte) []byte {
 	//--
-	defer PanicHandler()
+	// works for any: Base92, Base85, Base64u, Base64s, Base64, Base62, Base58, Base36, Base32, Base16 (Hex)
 	//--
-	toBase = StrToLower(toBase)
-	//--
-	if(toBase == "b92") {
-		return base92.Encode(data)
-	} else if(toBase == "b85") {
-		return base85.Encode(data)
-	} else if(toBase == "b64s") {
-		return Base64sEncode(string(data))
-	} else if(toBase == "b64") {
-		return Base64Encode(string(data))
-	} else if(toBase == "b62") {
-		return base62.Encode(data)
-	} else if(toBase == "b58") {
-		return base58.Encode(data)
-	} else if(toBase == "b36") {
-		return base36.Encode(data)
-	} else if(toBase == "b32") {
-		return base32.Encode(data)
-	} else if((toBase == "b16") || (toBase == "hex")) { // hex (b16)
-		return Bin2Hex(string(data))
-	} //end if else
-	//--
-	log.Println("[ERROR]", CurrentFunctionName(), "# Failed: Invalid Encoding Base: `" + toBase + "`")
-	return ""
-	//--
-} //END FUNCTION
-
-
-func BaseDecode(data string, fromBase string) []byte {
-	//--
-	defer PanicHandler() // req. by hex2bin and base64
-	//--
-	data = StrTrimWhitespaces(data)
-	if(data == "") {
-		return nil
+	if(BytesEmpty(data)) {
+		return data
 	} //end if
-	if(!StrRegexMatch(REGEX_ASCII_NOSPACE_CHARACTERS, data)) { // safety
-		return nil
-	} //end if
-	//--
-	fromBase = StrToLower(fromBase)
-	//--
-	var decoded []byte = nil
-	var err error = nil
-	//--
-	if(fromBase == "b92") {
-		decoded, err = base92.Decode(data)
-	} else if(fromBase == "b85") {
-		decoded, err = base85.Decode(data)
-	} else if(fromBase == "b64s") {
-		decoded = []byte(Base64sDecode(data))
-	} else if(fromBase == "b64") {
-		decoded = []byte(Base64Decode(data))
-	} else if(fromBase == "b62") {
-		decoded, err = base62.Decode(data)
-	} else if(fromBase == "b58") {
-		decoded, err = base58.Decode(data)
-	} else if(fromBase == "b36") {
-		decoded, err = base36.Decode(data)
-	} else if(fromBase == "b32") {
-		decoded, err = base32.Decode(data)
-	} else if((fromBase == "b16") || (fromBase == "hex")) { // hex (b16)
-		decoded = []byte(Hex2Bin(data))
-	} else {
-		err = NewError("Invalid Decoding Base: `" + fromBase + "`")
-	} //end if else
-	//--
-	if(err != nil) {
-		log.Println("[ERROR]", CurrentFunctionName(), "# Failed:", err)
-		return nil
-	} //end if
-	//--
-	return decoded
-	//--
-} //END FUNCTION
-
-
-//-----
-
-
-func Base64BytEncode(data []byte) []byte {
-	//--
-	defer PanicHandler() // req. by base64 enc
-	//--
-	var dst []byte = make([]byte, base64.StdEncoding.EncodedLen(len(data)))
-	base64.StdEncoding.Encode(dst, data)
-	//--
-	return dst
-	//--
-} //END FUNCTION
-
-
-func Base64BytNormalizeMultiLineData(data []byte) []byte {
 	//--
 	data = BytTr(data, map[string][]byte { // fix: replace SPACE, TAB, LF, CRLF, to be compatible with PHP and MIME Part Decoding
 		" ":  []byte(""),
@@ -145,13 +55,194 @@ func Base64BytNormalizeMultiLineData(data []byte) []byte {
 } //END FUNCTION
 
 
+func BaseNormalizeMultiLineData(data string) string {
+	//--
+	// works for any: Base92, Base85, Base64u, Base64s, Base64, Base62, Base58, Base36, Base32, Base16 (Hex)
+	//--
+	if(data == "") {
+		return ""
+	} //end if
+	//--
+	data = StrTr(data, map[string]string { // fix: replace SPACE, TAB, LF, CRLF, to be compatible with PHP and MIME Part Decoding
+		" ":  "",
+		"\t": "",
+		"\n": "",
+		"\r": "",
+	})
+	//--
+	return StrTrimWhitespaces(data)
+	//--
+} //END FUNCTION
+
+
+//-----
+
+
+func BaseEncode(data []byte, toBase string) string {
+	//--
+	defer PanicHandler()
+	//--
+	var err error = nil
+	//--
+	toBase = StrToLower(toBase)
+	switch(toBase) {
+		case "b92":		fallthrough
+		case "b85": 	fallthrough
+		case "b64s": 	fallthrough
+		case "b64": 	fallthrough
+		case "b62": 	fallthrough
+		case "b58": 	fallthrough
+		case "b36": 	fallthrough
+		case "b32": 	fallthrough
+		case "b16": 	fallthrough
+		case "hex": // hex is an alias for b16
+			if(BytesEmpty(data)) { // non-empty
+				return "" // empty input data
+			} //end if
+			if(toBase == "b92") {
+				return base92.Encode(data)
+			} else if(toBase == "b85") {
+				return base85.Encode(data)
+			} else if(toBase == "b64s") {
+				return Base64sEncode(string(data))
+			} else if(toBase == "b64") {
+				return Base64Encode(string(data))
+			} else if(toBase == "b62") {
+				return base62.Encode(data)
+			} else if(toBase == "b58") {
+				return base58.Encode(data)
+			} else if(toBase == "b36") {
+				return base36.Encode(data)
+			} else if(toBase == "b32") {
+				return base32.Encode(data)
+			} else if((toBase == "b16") || (toBase == "hex")) { // hex (b16)
+				return Bin2Hex(string(data))
+			} else { // should not be landing here !  ... but just in case
+				data = nil // safety reset
+				err = NewError("Invalid (Case) Encoding Base: `" + toBase + "`")
+			} //end if else
+			break
+		default:
+			data = nil // safety reset
+			err = NewError("Invalid Encoding Base: `" + toBase + "`")
+	} //end switch
+	//--
+	if(err != nil) {
+		log.Println("[ERROR]", CurrentFunctionName(), "# Failed:", err)
+		return ""
+	} //end if
+	//--
+	return "" // all other cases
+	//--
+} //END FUNCTION
+
+
+func BaseDecode(data string, fromBase string) []byte {
+	//--
+	defer PanicHandler() // req. by hex2bin and base64
+	//--
+	var err error = nil
+	var decoded []byte = nil
+	//--
+	fromBase = StrToLower(fromBase)
+	switch(fromBase) {
+		case "b92":		fallthrough
+		case "b85": 	fallthrough
+		case "b64s": 	fallthrough
+		case "b64": 	fallthrough
+		case "b62": 	fallthrough
+		case "b58": 	fallthrough
+		case "b36": 	fallthrough
+		case "b32": 	fallthrough
+		case "b16": 	fallthrough
+		case "hex": // hex is an alias for b16
+			data = StrTrimWhitespaces(data)
+			if(data == "") { // non-empty
+				return nil // empty input data
+			} //end if
+			if(StrRegexMatch(REGEX_ASCII_NOSPACE_CHARACTERS, data) != true) { // safety
+				return []byte{} // unsafe input data
+			} //end if
+			if(fromBase == "b92") {
+				decoded, err = base92.Decode(data)
+			} else if(fromBase == "b85") {
+				decoded, err = base85.Decode(data)
+			} else if(fromBase == "b64s") {
+				decoded = []byte(Base64sDecode(data))
+			} else if(fromBase == "b64") {
+				decoded = []byte(Base64Decode(data))
+			} else if(fromBase == "b62") {
+				decoded, err = base62.Decode(data)
+			} else if(fromBase == "b58") {
+				decoded, err = base58.Decode(data)
+			} else if(fromBase == "b36") {
+				decoded, err = base36.Decode(data)
+			} else if(fromBase == "b32") {
+				decoded, err = base32.Decode(data)
+			} else if((fromBase == "b16") || (fromBase == "hex")) { // hex (b16)
+				decoded = []byte(Hex2Bin(data))
+			} else { // should not be landing here !  ... but just in case
+				decoded = nil // safety reset
+				err = NewError("Invalid (Case) Decoding Base: `" + fromBase + "`")
+			} //end if else
+			break
+		default: // invalid case
+			decoded = nil // safety reset
+			err = NewError("Invalid Decoding Base (Case): `" + fromBase + "`")
+	} //end switch
+	//--
+	if(err != nil) {
+		log.Println("[ERROR]", CurrentFunctionName(), "# Failed:", err)
+		return []byte{}
+	} //end if
+	//--
+	return decoded // all other cases
+	//--
+} //END FUNCTION
+
+
+//-----
+
+
+func Base64BytEncode(data []byte) []byte {
+	//--
+	defer PanicHandler() // req. by base64 enc
+	//--
+	if(BytesEmpty(data)) {
+		return data
+	} //end if
+	//--
+	var dst []byte = make([]byte, base64.StdEncoding.EncodedLen(len(data)))
+	base64.StdEncoding.Encode(dst, data)
+	//--
+	return dst
+	//--
+} //END FUNCTION
+
+
+func Base64Encode(data string) string {
+	//--
+	defer PanicHandler() // req. by base64 enc
+	//--
+	if(data == "") {
+		return ""
+	} //end if
+	//--
+	return base64.StdEncoding.EncodeToString([]byte(data))
+	//--
+} //END FUNCTION
+
+
+//-----
+
+
 func Base64BytDecode(data []byte) []byte {
 	//--
 	defer PanicHandler() // req. by base64 decode panic handler with malformed data
 	//--
 	data = BytTrimWhitespaces(data) // required, to remove extra space like characters, go b64dec is strict !
-	if(data == nil) {
-		return nil
+	if(BytesEmpty(data)) {
+		return data
 	} //end if
 	//--
 	if(!BytRegexMatch(REGEX_SAFE_B64_STR, data)) {
@@ -176,129 +267,6 @@ func Base64BytDecode(data []byte) []byte {
 	dst = dst[:n]
 	//--
 	return dst
-	//--
-} //END FUNCTION
-
-
-func Base64sBytEncode(data []byte) []byte {
-	//--
-	defer PanicHandler() // req. by base64 enc
-	//--
-	if(data == nil) {
-		return nil
-	} //end if
-	//--
-	data = Base64BytEncode(data)
-	//--
-	data = BytReplaceAll(data, []byte("+"), []byte("-"))
-	data = BytReplaceAll(data, []byte("/"), []byte("_"))
-	data = BytReplaceAll(data, []byte("="), []byte("."))
-	//--
-	return data
-	//--
-} //END FUNCTION
-
-
-func Base64sBytDecode(data []byte) []byte {
-	//--
-	defer PanicHandler() // req. by base64 decode panic handler with malformed data
-	//--
-	if(data == nil) {
-		return nil
-	} //end if
-	//--
-	if(!BytRegexMatch(REGEX_SAFE_B64S_STR, data)) {
-		return nil
-	} //end if
-	//--
-	data = BytReplaceAll(data, []byte("."), []byte("="))
-	data = BytReplaceAll(data, []byte("_"), []byte("/"))
-	data = BytReplaceAll(data, []byte("-"), []byte("+"))
-	//--
-	data = Base64BytDecode(data)
-	//--
-	return data
-	//--
-} //END FUNCTION
-
-
-func Base64BytToBase64s(data []byte) []byte {
-	//--
-	if(data == nil) {
-		return nil
-	} //end if
-	//--
-	data = BytReplaceAll(data, []byte("+"), []byte("-"))
-	data = BytReplaceAll(data, []byte("/"), []byte("_"))
-	data = BytReplaceAll(data, []byte("="), []byte("."))
-	//--
-	return data
-	//--
-} //END FUNCTION
-
-
-func Base64sBytToBase64(data []byte) []byte {
-	//--
-	if(data == nil) {
-		return nil
-	} //end if
-	//--
-	data = BytReplaceAll(data, []byte("."), []byte("="))
-	data = BytReplaceAll(data, []byte("_"), []byte("/"))
-	data = BytReplaceAll(data, []byte("-"), []byte("+"))
-	//--
-	return data
-	//--
-} //END FUNCTION
-
-
-func Base64BytToBase64u(data []byte) []byte {
-	//--
-	if(data == nil) {
-		return nil
-	} //end if
-	//--
-	data = Base64BytToBase64s(data)
-	data = BytTrimRight(data, ".") // B64u have no padding
-	//--
-	return data
-	//--
-} //END FUNCTION
-
-
-func Base64uBytToBase64(data []byte) []byte {
-	//--
-	if(data == nil) {
-		return nil
-	} //end if
-	//--
-	return Base64sBytToBase64(data) // the missing padding will be fixed inside B64 Decode
-	//--
-} //END FUNCTION
-
-
-//-----
-
-
-func Base64Encode(data string) string {
-	//--
-	defer PanicHandler() // req. by base64 enc
-	//--
-	return base64.StdEncoding.EncodeToString([]byte(data))
-	//--
-} //END FUNCTION
-
-
-func Base64NormalizeMultiLineData(data string) string {
-	//--
-	data = StrTr(data, map[string]string { // fix: replace SPACE, TAB, LF, CRLF, to be compatible with PHP and MIME Part Decoding
-		" ":  "",
-		"\t": "",
-		"\n": "",
-		"\r": "",
-	})
-	//--
-	return StrTrimWhitespaces(data)
 	//--
 } //END FUNCTION
 
@@ -336,6 +304,28 @@ func Base64Decode(data string) string {
 } //END FUNCTION
 
 
+//-----
+
+
+func Base64sBytEncode(data []byte) []byte {
+	//--
+	defer PanicHandler() // req. by base64 enc
+	//--
+	if(BytesEmpty(data)) {
+		return data
+	} //end if
+	//--
+	data = Base64BytEncode(data)
+	//--
+	data = BytReplaceAll(data, []byte("+"), []byte("-"))
+	data = BytReplaceAll(data, []byte("/"), []byte("_"))
+	data = BytReplaceAll(data, []byte("="), []byte("."))
+	//--
+	return data
+	//--
+} //END FUNCTION
+
+
 func Base64sEncode(data string) string {
 	//--
 	defer PanicHandler() // req. by base64 enc
@@ -349,6 +339,32 @@ func Base64sEncode(data string) string {
 	data = StrReplaceAll(data, "+", "-")
 	data = StrReplaceAll(data, "/", "_")
 	data = StrReplaceAll(data, "=", ".")
+	//--
+	return data
+	//--
+} //END FUNCTION
+
+
+//-----
+
+
+func Base64sBytDecode(data []byte) []byte {
+	//--
+	defer PanicHandler() // req. by base64 decode panic handler with malformed data
+	//--
+	if(BytesEmpty(data)) {
+		return data
+	} //end if
+	//--
+	if(!BytRegexMatch(REGEX_SAFE_B64S_STR, data)) {
+		return nil
+	} //end if
+	//--
+	data = BytReplaceAll(data, []byte("."), []byte("="))
+	data = BytReplaceAll(data, []byte("_"), []byte("/"))
+	data = BytReplaceAll(data, []byte("-"), []byte("+"))
+	//--
+	data = Base64BytDecode(data)
 	//--
 	return data
 	//--
@@ -378,6 +394,88 @@ func Base64sDecode(data string) string {
 } //END FUNCTION
 
 
+//-----
+
+
+func Base64uBytEncode(data []byte) []byte {
+	//--
+	defer PanicHandler() // req. by base64 enc
+	//--
+	if(BytesEmpty(data)) {
+		return data
+	} //end if
+	//--
+	data = Base64sBytEncode(data)
+	data = BytTrimRight(data, ".") // B64u have no padding
+	//--
+	return data
+	//--
+} //END FUNCTION
+
+
+func Base64uEncode(data string) string {
+	//--
+	defer PanicHandler() // req. by base64 enc
+	//--
+	if(data == "") {
+		return ""
+	} //end if
+	//--
+	data = Base64sEncode(data)
+	data = StrTrimRight(data, ".") // B64u have no padding
+	//--
+	return data
+	//--
+} //END FUNCTION
+
+
+//-----
+
+
+func Base64uBytDecode(data []byte) []byte {
+	//--
+	defer PanicHandler() // req. by base64 decode panic handler with malformed data
+	//--
+	if(BytesEmpty(data)) {
+		return data
+	} //end if
+	//--
+	return Base64sBytDecode(data)
+	//--
+} //END FUNCTION
+
+
+func Base64uDecode(data string) string {
+	//--
+	defer PanicHandler() // req. by base64 decode panic handler with malformed data
+	//--
+	if(data == "") {
+		return ""
+	} //end if
+	//--
+	return Base64sDecode(data)
+	//--
+} //END FUNCTION
+
+
+//-----
+
+
+func Base64BytToBase64s(data []byte) []byte {
+	//--
+	if(BytesEmpty(data)) {
+		return data
+	} //end if
+	//--
+	data = BytReplaceAll(data, []byte("+"), []byte("-"))
+	data = BytReplaceAll(data, []byte("/"), []byte("_"))
+	data = BytReplaceAll(data, []byte("="), []byte("."))
+	//--
+	return data
+	//--
+} //END FUNCTION
+
+
 func Base64ToBase64s(data string) string {
 	//--
 	if(data == "") {
@@ -387,6 +485,24 @@ func Base64ToBase64s(data string) string {
 	data = StrReplaceAll(data, "+", "-")
 	data = StrReplaceAll(data, "/", "_")
 	data = StrReplaceAll(data, "=", ".")
+	//--
+	return data
+	//--
+} //END FUNCTION
+
+
+//-----
+
+
+func Base64sBytToBase64(data []byte) []byte {
+	//--
+	if(BytesEmpty(data)) {
+		return data
+	} //end if
+	//--
+	data = BytReplaceAll(data, []byte("."), []byte("="))
+	data = BytReplaceAll(data, []byte("_"), []byte("/"))
+	data = BytReplaceAll(data, []byte("-"), []byte("+"))
 	//--
 	return data
 	//--
@@ -408,6 +524,23 @@ func Base64sToBase64(data string) string {
 } //END FUNCTION
 
 
+//-----
+
+
+func Base64BytToBase64u(data []byte) []byte {
+	//--
+	if(BytesEmpty(data)) {
+		return data
+	} //end if
+	//--
+	data = Base64BytToBase64s(data)
+	data = BytTrimRight(data, ".") // B64u have no padding
+	//--
+	return data
+	//--
+} //END FUNCTION
+
+
 func Base64ToBase64u(data string) string {
 	//--
 	if(data == "") {
@@ -418,6 +551,20 @@ func Base64ToBase64u(data string) string {
 	data = StrTrimRight(data, ".") // B64u have no padding
 	//--
 	return data
+	//--
+} //END FUNCTION
+
+
+//-----
+
+
+func Base64uBytToBase64(data []byte) []byte {
+	//--
+	if(BytesEmpty(data)) {
+		return data
+	} //end if
+	//--
+	return Base64sBytToBase64(data) // the missing padding will be fixed inside B64 Decode
 	//--
 } //END FUNCTION
 
@@ -433,60 +580,97 @@ func Base64uToBase64(data string) string {
 } //END FUNCTION
 
 
-func Base64uBytEncode(data []byte) []byte {
+//-----
+
+
+func Bin2BytHex(src []byte) []byte {
 	//--
-	defer PanicHandler() // req. by base64 enc
+	defer PanicHandler() // req. by hex2bin
 	//--
-	if(data == nil) {
+	if(len(src) <= 0) {
 		return nil
 	} //end if
 	//--
-	data = Base64sBytEncode(data)
-	data = BytTrimRight(data, ".") // B64u have no padding
+	var dst []byte = make([]byte, hex.EncodedLen(len(src)))
+	hex.Encode(dst, src)
 	//--
-	return data
+	return dst
 	//--
 } //END FUNCTION
 
 
-func Base64uBytDecode(data []byte) []byte {
+func Bin2Hex(str string) string { // inspired from: https://www.php2golang.com/
 	//--
-	defer PanicHandler() // req. by base64 decode panic handler with malformed data
+	defer PanicHandler() // req. by hex2bin
 	//--
-	if(data == nil) {
+	if(str == "") {
+		return ""
+	} //end if
+	//--
+	return hex.EncodeToString([]byte(str))
+	//--
+} //END FUNCTION
+
+
+//-----
+
+
+func Hex2BytBin(src []byte) []byte {
+	//--
+	defer PanicHandler() // req. by hex2bin panic handler with malformed data
+	//--
+	src = BytTrimWhitespaces(src) // required, to remove extra space like characters, go hex2bin is strict !
+	if(len(src) <= 0) {
 		return nil
 	} //end if
 	//--
-	return Base64sBytDecode(data)
+	if(!BytRegexMatch(REGEX_SAFE_HEX_STR, src)) {
+		return nil
+	} //end if
+	//--
+	if((len(src) % 2) > 0) {
+		log.Println("[NOTICE]", CurrentFunctionName(), "# Failed: odd length, not even ; L =", len(src))
+		return nil
+	} //end if
+	//--
+	var dst []byte = make([]byte, hex.DecodedLen(len(src)))
+	n, err := hex.Decode(dst, src)
+	if(err != nil) {
+		log.Println("[NOTICE]", CurrentFunctionName(), "# Failed:", err)
+		return nil
+	} //end if
+	dst = dst[:n]
+	//--
+	return dst
 	//--
 } //END FUNCTION
 
 
-func Base64uEncode(data string) string {
+func Hex2Bin(str string) string { // inspired from: https://www.php2golang.com/
 	//--
-	defer PanicHandler() // req. by base64 enc
+	defer PanicHandler() // req. by hex2bin panic handler with malformed data
 	//--
-	if(data == "") {
+	str = StrTrimWhitespaces(str) // required, to remove extra space like characters, go hex2bin is strict !
+	if(str == "") {
 		return ""
 	} //end if
 	//--
-	data = Base64sEncode(data)
-	data = StrTrimRight(data, ".") // B64u have no padding
-	//--
-	return data
-	//--
-} //END FUNCTION
-
-
-func Base64uDecode(data string) string {
-	//--
-	defer PanicHandler() // req. by base64 decode panic handler with malformed data
-	//--
-	if(data == "") {
+	if(!StrRegexMatch(REGEX_SAFE_HEX_STR, str)) {
 		return ""
 	} //end if
 	//--
-	return Base64sDecode(data)
+	if((len(str) % 2) > 0) {
+		log.Println("[NOTICE]", CurrentFunctionName(), "# Failed: odd length, not even ; L =", len(str))
+		return ""
+	} //end if
+	//--
+	decoded, err := hex.DecodeString(str)
+	if(err != nil) {
+		log.Println("[NOTICE]", CurrentFunctionName(), "# Failed:", err)
+		return ""
+	} //end if
+	//--
+	return string(decoded)
 	//--
 } //END FUNCTION
 
@@ -534,6 +718,9 @@ func HexToUInt64(hx string) uint64 {
 	return num
 	//--
 } //END FUNCTION
+
+
+//-----
 
 
 func Int64ToHex(num int64, allowNegatives bool) string {
@@ -607,90 +794,6 @@ func HexToInt64(hx string, allowNegatives bool) int64 {
 	} //end if
 	//--
 	return num
-	//--
-} //END FUNCTION
-
-
-//-----
-
-
-func Bin2Hex(str string) string { // inspired from: https://www.php2golang.com/
-	//--
-	defer PanicHandler() // req. by hex2bin
-	//--
-	return hex.EncodeToString([]byte(str))
-	//--
-} //END FUNCTION
-
-
-func Hex2Bin(str string) string { // inspired from: https://www.php2golang.com/
-	//--
-	defer PanicHandler() // req. by hex2bin panic handler with malformed data
-	//--
-	str = StrTrimWhitespaces(str) // required, to remove extra space like characters, go hex2bin is strict !
-	if(str == "") {
-		return ""
-	} //end if
-	//--
-	if(!StrRegexMatch(REGEX_SAFE_HEX_STR, str)) {
-		return ""
-	} //end if
-	//--
-	if((len(str) % 2) > 0) {
-		log.Println("[NOTICE]", CurrentFunctionName(), "# Failed: odd length, not even ; L =", len(str))
-		return ""
-	} //end if
-	//--
-	decoded, err := hex.DecodeString(str)
-	if(err != nil) {
-		log.Println("[NOTICE]", CurrentFunctionName(), "# Failed:", err)
-		return ""
-	} //end if
-	//--
-	return string(decoded)
-	//--
-} //END FUNCTION
-
-
-func Bin2BytHex(src []byte) []byte {
-	//--
-	defer PanicHandler() // req. by hex2bin
-	//--
-	var dst []byte = make([]byte, hex.EncodedLen(len(src)))
-	hex.Encode(dst, src)
-	//--
-	return dst
-	//--
-} //END FUNCTION
-
-
-func Hex2BytBin(src []byte) []byte {
-	//--
-	defer PanicHandler() // req. by hex2bin panic handler with malformed data
-	//--
-	src = BytTrimWhitespaces(src) // required, to remove extra space like characters, go hex2bin is strict !
-	if(src == nil) {
-		return nil
-	} //end if
-	//--
-	if(!BytRegexMatch(REGEX_SAFE_HEX_STR, src)) {
-		return nil
-	} //end if
-	//--
-	if((len(src) % 2) > 0) {
-		log.Println("[NOTICE]", CurrentFunctionName(), "# Failed: odd length, not even ; L =", len(src))
-		return nil
-	} //end if
-	//--
-	var dst []byte = make([]byte, hex.DecodedLen(len(src)))
-	n, err := hex.Decode(dst, src)
-	if(err != nil) {
-		log.Println("[NOTICE]", CurrentFunctionName(), "# Failed:", err)
-		return nil
-	} //end if
-	dst = dst[:n]
-	//--
-	return dst
 	//--
 } //END FUNCTION
 
